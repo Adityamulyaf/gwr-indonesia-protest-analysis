@@ -14,7 +14,7 @@ dengan Tahap 1–3.
 - [x] Git lokal
 - [x] Ekstrak ACLED lokal dengan hash terverifikasi
 - [x] Pasang Python 3.12 dan buat `venv`
-- [ ] Pasang pustaka: `pandas`, `geopandas`, `statsmodels`, `libpysal`, `esda`, `mgwr`, `matplotlib`
+- [x] Pasang pustaka: `pandas`, `geopandas`, `statsmodels`, `libpysal`, `esda`, `mgwr`, `matplotlib`
 
 ## Tahap 1 — Audit data ACLED
 
@@ -36,16 +36,16 @@ Temuan penting: `admin2` ACLED tidak membedakan kabupaten vs kota bernama sama
 
 ## Tahap 2 — Literatur dan variabel penjelas (X)
 
-- [ ] Kumpulkan dan baca artikel rujukan (protes, GWR/GWPR)
-- [ ] Susun daftar kandidat X beserta dasar teorinya
-- [ ] Cek ketersediaan setiap X di level kab/kota untuk tahun yang sesuai
-- [ ] **Putuskan:** daftar X final dan tahun datanya
+- [x] Kumpulkan artikel rujukan (protes, GWR/GWPR) → `research/literature_review/literature_matrix.csv` (abstrak terverifikasi; teks lengkap belum dibaca)
+- [x] Susun daftar kandidat X beserta dasar teorinya → `research/variable_selection/`
+- [x] Cek ketersediaan setiap X di level kab/kota untuk tahun yang sesuai (2024, 514/514)
+- [x] **Putuskan:** daftar X final dan tahun datanya (usulan, lihat tabel keputusan)
 
 ## Tahap 3 — Data spasial dan penduduk
 
 - [x] Validasi BIG September 2023 terhadap master BPS 2025 semester I untuk 514 kabupaten/kota di 38 provinsi (Milestone 2A)
-- [ ] Ambil jumlah penduduk per kab/kota, simpan di `data/raw/indicators/`
-- [ ] Pastikan kode wilayah konsisten di semua file (bukan berdasarkan nama)
+- [x] Ambil jumlah penduduk per kab/kota (Dukcapil Des 2024, Kepmendagri 300.2.2-2138/2025) → `data/processed/population_kabkota.csv`
+- [x] Pastikan kode wilayah konsisten di semua file (bukan berdasarkan nama)
 - [x] Dokumentasikan wilayah Papua pascapemekaran dan karantina fitur BIG dengan identitas belum pasti
 
 ## Tahap 4 — Spatial join dan agregasi
@@ -59,8 +59,8 @@ Temuan penting: `admin2` ACLED tidak membedakan kabupaten vs kota bernama sama
 ## Tahap 5 — Diagnostik Y dan pemilihan pendekatan
 
 - [x] Hitung proporsi wilayah dengan Y utama sementara nol (114/514, sekitar 22,18%)
-- [ ] Poisson dengan offset log(penduduk) → dispersi Pearson
-- [ ] **Putuskan pendekatan:**
+- [x] Poisson dengan offset log(penduduk) → dispersi Pearson 10,16 dengan X (31,85 tanpa X; 7,94 tanpa Jakarta Pusat) → `results/tables/05_dispersion.csv`
+- [x] **Putuskan pendekatan:** dispersi berat → Y = log(laju per 100 ribu + 1), OLS dan GWR; NegBin sebagai uji ketahanan
 
 | Hasil | Pendekatan | Non-spasial | Spasial |
 | --- | --- | --- | --- |
@@ -69,31 +69,31 @@ Temuan penting: `admin2` ACLED tidak membedakan kabupaten vs kota bernama sama
 
 ## Tahap 6 — Kumpulkan X dan eksplorasi
 
-- [ ] Unduh data X, gabungkan dengan Y berdasarkan kode wilayah
-- [ ] Tangani nilai hilang dan outlier
-- [ ] Cek multikolinearitas (korelasi, VIF)
-- [ ] Peta sebaran Y dan X
-- [ ] Moran's I global dan LISA untuk Y
-- [ ] **Putuskan:** jenis matriks bobot spasial (Queen vs KNN; Indonesia negara kepulauan)
+- [x] Unduh data X, gabungkan dengan Y berdasarkan kode wilayah → `data/processed/analysis_kabkota.{gpkg,csv}`
+- [x] Tangani nilai hilang dan outlier (tidak ada nilai hilang; outlier adalah nilai asli, dipertahankan)
+- [x] Cek multikolinearitas (korelasi, VIF): semua VIF < 5, maks 3,93 → `results/tables/06_vif.csv`
+- [x] Peta sebaran Y dan X → `results/figures/06_map_y.png`, `06_maps_x.png`
+- [x] Moran's I global (I = 0,151; p = 0,001) dan LISA untuk Y → `results/figures/06_lisa.png`
+- [x] **Putuskan:** jenis matriks bobot spasial → KNN k=8 (Queen: 31–52 wilayah tanpa tetangga)
 
 ## Tahap 7 — Model non-spasial
 
-- [ ] Estimasi model global (OLS atau Poisson/NegBin, sesuai Tahap 5)
-- [ ] Uji asumsi dan signifikansi koefisien
-- [ ] Moran's I pada residual → bukti perlu tidaknya model spasial
+- [x] Estimasi model global OLS (7 X; R² = 0,331; R² adj = 0,322; AICc = 931,10) → `results/tables/07_ols_*.csv`
+- [x] Uji asumsi dan signifikansi koefisien: heteroskedastis (BP p < 0,001) → SE robust HC3; residual tidak normal (JB p < 0,001); kolinearitas rendah (condition number 4,33)
+- [x] Moran's I pada residual = 0,184 (p = 0,001) → autokorelasi spasial tersisa, model spasial diperlukan
 
 ## Tahap 8 — Model spasial
 
-- [ ] Pilih kernel dan bandwidth (adaptif, kriteria AICc)
-- [ ] Estimasi GWR/GWPR
-- [ ] Uji variabilitas spasial koefisien
-- [ ] Peta koefisien lokal dan signifikansinya
+- [x] Pilih kernel dan bandwidth: adaptive bisquare, AICc → 313 tetangga (dicek dengan profil AICc dan interval search)
+- [x] Estimasi GWR (R² = 0,453; R² adj = 0,422; AICc = 870,10; Moran's I residual = 0,088) → `results/tables/08_*.csv`
+- [x] Uji variabilitas spasial koefisien (Monte Carlo 100 iterasi): semua p ≤ 0,04
+- [x] Peta koefisien lokal dan signifikansinya (alpha terkoreksi 0,0144) → `results/figures/08_gwr_coefficients.png`
 
 ## Tahap 9 — Perbandingan model
 
-- [ ] Bandingkan AICc, R²/deviance, dan Moran's I residual
+- [x] Bandingkan AICc, R², dan Moran's I residual → GWR lebih baik (ΔAICc = 61; R² 0,33 → 0,45; Moran residual 0,184 → 0,088) → `results/tables/08_model_comparison.csv`
 - [ ] Interpretasi: di wilayah mana pengaruh X berbeda dan mengapa
-- [ ] Uji ketahanan dengan pendekatan alternatif dari Tahap 5 (lampiran)
+- [x] Uji ketahanan (lampiran): NegBin global, KNN k=6, empat kebijakan Y → `results/tables/09_*.csv`; GWR unggul di semua skenario
 
 ## Tahap 10 — Penulisan dan finalisasi
 
@@ -109,7 +109,7 @@ Temuan penting: `admin2` ACLED tidak membedakan kabupaten vs kota bernama sama
 | Tahap | Keputusan | Status |
 | --- | --- | --- |
 | 1 | Kategori ACLED dan ambang `geo_precision` | terbuka; pipeline sementara memakai *Protests* presisi 1; usulan: *Protests* + *Violent demonstration* presisi 1 (sensitivitas: *Protests* saja) |
-| 2 | Variabel X final dan tahun datanya | terbuka |
+| 2 | Variabel X final dan tahun datanya | **diputuskan** (2024): `log_kepadatan`, `ibukota_prov`, `p_miskin`, `tpt`, `rls`, `log_pengeluaran`, `p_muda`; VIF maks 3,93 |
 | 3 | Sumber batas wilayah dan sistem kode | BIG September 2023 dan master BPS 2025-I |
-| 5 | Y = jumlah (GWPR) atau laju (GWR) | terbuka |
-| 6 | Jenis matriks bobot spasial | terbuka |
+| 5 | Y = jumlah (GWPR) atau laju (GWR) | **diputuskan:** dispersi Pearson 10,16 ≫ 2 → Y = log(laju + 1), OLS + GWR |
+| 6 | Jenis matriks bobot spasial | **diputuskan:** KNN k=8, satu komponen terhubung; sensitivitas k=6 |
