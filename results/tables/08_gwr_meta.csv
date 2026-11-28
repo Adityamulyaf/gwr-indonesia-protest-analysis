@@ -1,6 +1,6 @@
 ,nilai
-bandwidth_neighbours,313.0
-adj_alpha,0.014422625220269205
-critical_t,2.454917197244842
-local_condition_number_max,6.921540826039422
+bandwidth_neighbours,300.0
+adj_alpha,0.013762764156999495
+critical_t,2.471909655818932
+local_condition_number_max,7.110976825398427
 local_condition_number_gt30,0.0

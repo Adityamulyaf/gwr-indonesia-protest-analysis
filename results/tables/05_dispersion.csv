@@ -1,4 +1,4 @@
 model,dispersi_pearson,AIC,catatan
-Poisson tanpa X,31.85,8680.3,
-Poisson + X,9.79,4999.9,
-NegBin + X,,2779.0,alpha=0.868 (p=4.2e-30)
+Poisson tanpa X,33.37,9084.9,
+Poisson + X,10.21,5197.4,
+NegBin + X,,2835.0,alpha=0.868 (p=4.2e-31)

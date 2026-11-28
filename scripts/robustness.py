@@ -2,7 +2,8 @@
 
 1. Negative binomial global model on counts with log(population) offset.
 2. KNN k=6 weights for Moran's I (Y, OLS residuals, GWR residuals).
-3. Alternative Y allocation policies (conservative, ambiguity_resolved, permissive).
+3. Alternative Y allocation policies (conservative, ambiguity_resolved, permissive)
+   and Protests only (without Violent demonstration), all with the enhanced policy otherwise.
 
 Run from the repo root: python -m scripts.robustness
 """
@@ -60,7 +61,7 @@ def main():
 
     # 2 & 3. Policies x weights
     results, local_sig = [], []
-    for policy in ["enhanced", "conservative", "ambiguity_resolved", "permissive"]:
+    for policy in ["enhanced", "conservative", "ambiguity_resolved", "permissive", "protests_only"]:
         y = np.log1p(g[f"y_{policy}"] / g.penduduk * 1e5).values.reshape(-1, 1)
         ols, rob, bw, gwr = fit_pair(y, Xs, coords)
         rss_ols = float((ols.resid ** 2).sum())

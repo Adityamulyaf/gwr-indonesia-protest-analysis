@@ -6,9 +6,9 @@ melihat apakah hubungan antara aksi protes dan faktor-faktor wilayah berbeda ant
 
 - **Data kejadian:** ACLED, periode 20 Oktober 2024 – 16 November 2025
 - **Unit analisis:** 514 kabupaten/kota
-- **Y:** log(laju protes per 100 ribu penduduk + 1); Y utama sementara `y_enhanced` (versi `v2`) menghitung 4.283 dari 4.415 *Protests*
+- **Y:** log(laju aksi protes per 100 ribu penduduk + 1). Kejadian ACLED *Protests* + *Violent demonstration* (tanpa *Mob violence*), kebijakan alokasi `enhanced` (versi `v2`): 4.526 dari 4.661 kejadian. *Protests* saja (4.283) dipakai sebagai uji sensitivitas
 - **X:** kepadatan penduduk, ibu kota provinsi, % penduduk miskin, TPT, rata-rata lama sekolah, pengeluaran per kapita, % penduduk 15–24 tahun (2024). Teori dan referensi: [`research/variable_selection/`](research/variable_selection/README.md)
-- **Status:** analisis Tahap 0–9 selesai (lihat [roadmap](roadmap.md)); laporan belum ditulis. Definisi Y akhir menunggu persetujuan kelompok.
+- **Status:** analisis Tahap 0–9 selesai (lihat [roadmap](roadmap.md)); draf laporan di [`report/draft_laporan.md`](report/draft_laporan.md). Validasi silang spasial perlu dijalankan ulang pada Y utama.
 
 > Data mentah dan data olahan tidak disertakan di repository ini. Semuanya dapat diunduh
 > ulang dengan langkah di bawah, kecuali ekstrak ACLED yang harus diunduh sendiri dari ACLED.
@@ -53,6 +53,7 @@ script di `scripts/` secara berurutan. Hasil ditulis ke `results/tables/` dan `r
 | `download_spatial_sources` | Master kode BPS 2025-I (SIG BPS) dan batas kab/kota BIG Sep 2023 |
 | `prepare_big_sep2023`, `quarantine_big_slivers` | Validasi dan perbaikan batas (lihat `docs/boundaries.md`) |
 | `prepare_population` | Penduduk Dukcapil Des 2024, dicocokkan ke kode BPS lewat kode PUM |
+| `src.protest_analysis.spatial.allocate` | Alokasi kejadian ke kab/kota; Y utama dengan `--sub-event-type "Violent demonstration"` |
 | `prepare_bps_indicators` | IPM, RLS, pengeluaran per kapita, % miskin, TPT, kelompok umur (BPS WebAPI, 2024) |
 | `build_analysis_dataset` | Gabungan Y, penduduk, dan X per kode BPS |
 | `eda_spatial` | VIF, perbandingan bobot spasial, Moran's I, LISA, peta |

@@ -15,4 +15,9 @@ LABELS = {
     "p_muda": "Penduduk umur 15–24 tahun (%)",
 }
 
+# Y: ACLED Protests + Violent demonstration (sub-event of Riots; Mob violence excluded),
+# allocated with policy "enhanced". Protests only is kept as a sensitivity check.
+Y_MAIN = "Protests_Violent_demonstration"
+Y_SENSITIVITY = "Protests"
+
 SEED = 2025

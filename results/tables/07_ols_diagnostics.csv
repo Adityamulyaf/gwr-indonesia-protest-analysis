@@ -1,15 +1,15 @@
 ,nilai
 n,514.0
-R2,0.3309
-R2_adj,0.3216
-AIC,928.7408
-AICc,931.0979
-F,35.7442
+R2,0.3312
+R2_adj,0.322
+AIC,944.9627
+AICc,947.3199
+F,35.8032
 p_F,0.0
-Breusch-Pagan LM,64.7048
+Breusch-Pagan LM,64.9445
 p_BP,0.0
-Jarque-Bera,64.7402
+Jarque-Bera,55.6266
 p_JB,0.0
-Moran I residual (KNN8),0.1843
+Moran I residual (KNN8),0.1828
 p_Moran_residual,0.001
 kondisi_number,4.3309

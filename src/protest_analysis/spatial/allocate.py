@@ -180,15 +180,22 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--input", type=Path, required=True)
     parser.add_argument("--event-type", action="append")
+    parser.add_argument("--sub-event-type", action="append",
+                        help="Tambahkan sub_event_type dari event_type lain, mis. 'Violent demonstration'")
     args = parser.parse_args()
     categories = sorted(set(args.event_type or ["Protests"]))
+    extra = sorted(set(args.sub_event_type or []))
     raw, digest = load_acled(args.input)
     baseline = json.loads((ROOT/"data/interim/acled_audit/audit_summary.json").read_text())
     if digest != baseline["sha256"]:
         raise ValueError("Ekstrak berbeda dari audit ACLED")
     events = clean_fields(raw)
-    events = events.loc[events.event_type.isin(categories)].copy()
-    expected = sum(baseline["event_type_counts"][c] for c in categories)
+    selected = events.event_type.isin(categories)
+    added = events.sub_event_type.isin(extra) & ~selected
+    events = events.loc[selected | added].copy()
+    # Extra sub-event types must come from other event types and match the audit counts.
+    expected = (sum(baseline["event_type_counts"][c] for c in categories)
+                + sum(baseline["sub_event_type_counts"][c] for c in extra))
     if len(events) != expected:
         raise ValueError("Jumlah kejadian berbeda dari audit")
     events["geo_precision"] = precision_labels(events.geo_precision)
@@ -210,7 +217,7 @@ def main():
     ledger, table = allocate(events,master[["bps_kabkota","bps_provinsi","nama_kabkota","nama_provinsi"]],
                              load_boundaries(analysis,layer="kabkota"),load_boundaries(pre,layer="kabkota"),
                              load_boundaries(analysis,layer="unresolved_features"),load_boundaries(analysis,layer="sliver_review"))
-    if categories != ["Protests"]:
+    if categories != ["Protests"] or extra:
         table = table.rename(columns={"protest_count":"event_count"})
     counts = table[f"y_{PRIMARY}"]
     scenarios = {}
@@ -227,7 +234,9 @@ def main():
                    reasons=ledger.reasons.str.split("|",regex=False).explode().replace("",pd.NA).value_counts().to_dict(),
                    mean=counts.mean(),variance_population=counts.var(ddof=0),median=counts.median(),
                    minimum=int(counts.min()),maximum=int(counts.max()),zeros=int(counts.eq(0).sum()))
-    out = ROOT/"data/processed/spatial_allocation"/VERSION/"_".join(categories)
+    if extra:  # key only when used, so the Protests-only archive stays byte-identical
+        summary["extra_sub_event_types"] = extra
+    out = ROOT/"data/processed/spatial_allocation"/VERSION/"_".join(categories + [c.replace(" ", "_") for c in extra])
     out.parent.mkdir(parents=True,exist_ok=True)
     with TemporaryDirectory(dir=out.parent) as tmp:
         stage = Path(tmp) / "outputs"

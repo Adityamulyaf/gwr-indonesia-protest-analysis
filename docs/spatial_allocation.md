@@ -2,7 +2,7 @@
 
 ## Produk Milestone 2C
 
-Kebijakan utama sementara adalah `enhanced` dalam keluarga kebijakan `v2`. Kelompok masih perlu menyepakati definisi akhir. Setiap baris tabel regional mewakili satu kode dari master BPS. Untuk kebijakan *p*, hitungan di wilayah *i* adalah jumlah ID unik yang memperoleh kode *i* menurut kebijakan itu. Satu ID bisa dibandingkan di empat kolom skenario, tetapi hanya menyumbang satu kali dalam setiap kolom. Menjumlahkan keempat kolom akan menghitung ID yang sama berulang kali.
+Kebijakan utama adalah `enhanced` dalam keluarga kebijakan `v2`. Tabel pertama di bawah memuat *Protests* saja (uji sensitivitas); Y utama (*Protests* + *Violent demonstration*) ada di subbagian berikutnya. Setiap baris tabel regional mewakili satu kode dari master BPS. Untuk kebijakan *p*, hitungan di wilayah *i* adalah jumlah ID unik yang memperoleh kode *i* menurut kebijakan itu. Satu ID bisa dibandingkan di empat kolom skenario, tetapi hanya menyumbang satu kali dalam setiap kolom. Menjumlahkan keempat kolom akan menghitung ID yang sama berulang kali.
 
 | Kebijakan v2 | Bukti yang diterima | Allocated | Review | Unallocated | Wilayah nol / 514 |
 | --- | --- | ---: | ---: | ---: | ---: |
@@ -10,6 +10,25 @@ Kebijakan utama sementara adalah `enhanced` dalam keluarga kebijakan `v2`. Kelom
 | `ambiguity_resolved` | Tambahkan interior tunggal dalam himpunan kode label pada provinsi yang sama, presisi 1 | 3.953 | 438 | 24 | 115 |
 | `enhanced` | Tambahkan alias terverifikasi di bawah dengan presisi 1 dan interior 3173 | 4.283 | 108 | 24 | 114 |
 | `permissive` | Sertakan pula kandidat spasial tunggal dengan presisi atau label yang masih meragukan | 4.391 | 0 | 24 | 100 |
+
+### Y utama: *Protests* + *Violent demonstration*
+
+Keputusan Tahap 1: Y utama mencakup *Protests* ditambah sub-event *Violent demonstration* (246 kejadian, bagian dari event_type *Riots*); *Mob violence* tetap dikeluarkan karena bukan aksi protes. Aturan alokasi sama persis. Tabel di atas (*Protests* saja) dipertahankan sebagai uji sensitivitas.
+
+```powershell
+python -m src.protest_analysis.spatial.allocate --input "$csv" --sub-event-type "Violent demonstration"
+```
+
+Keluaran: `data/processed/spatial_allocation/v2/Protests_Violent_demonstration/` (4.661 kejadian).
+
+| Kebijakan v2 | Allocated | Review | Unallocated | Wilayah nol / 514 |
+| --- | ---: | ---: | ---: | ---: |
+| `conservative` | 3.343 | 1.294 | 24 | 157 |
+| `ambiguity_resolved` | 4.179 | 458 | 24 | 109 |
+| **`enhanced` (Y utama)** | **4.526** | **111** | **24** | **108** |
+| `permissive` | 4.637 | 0 | 24 | 93 |
+
+Pada `enhanced`, 243 dari 246 *Violent demonstration* teralokasi.
 
 Seluruh skenario memeriksa himpunan interseksi dan interior sebelum serta sesudah karantina. Keduanya harus stabil, dengan persis satu kode di interior dan tanpa konflik batas, masker atau fitur pengecualian. Jakarta - Unspecified selalu memperoleh status unallocated. Untuk `outside`, titik tidak memiliki kandidat interseksi. Flag `label_disagreement` mensyaratkan dua kode yang dapat dibandingkan, yaitu satu kode label dan satu kode interior yang berbeda. Pada ekstrak ini ada enam outside dan enam konflik dua kode. Ledger 2B dahulu juga menandai lima titik outside sebagai konflik label.
 
