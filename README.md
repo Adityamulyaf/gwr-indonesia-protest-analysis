@@ -1,15 +1,66 @@
 # Pemodelan Spasial Sebaran Aksi Protes di Indonesia Tahun 2024–2025
 
 Proyek ini memodelkan sebaran aksi protes di kabupaten/kota di Indonesia
-dan membandingkan **model non-spasial** dengan **model spasial** (kemungkinan
-GWR) untuk melihat apakah hubungan antara aksi protes dan faktor-faktor
-wilayah berbeda antar daerah.
+dan membandingkan **model non-spasial (OLS)** dengan **model spasial (GWR)** untuk
+melihat apakah hubungan antara aksi protes dan faktor-faktor wilayah berbeda antar daerah.
 
 - **Data kejadian:** ACLED, periode 20 Oktober 2024 – 16 November 2025
-- **Unit analisis:** kabupaten/kota
-- **Status:** preprocessing spasial Milestone 2A–2C menghasilkan tabel 514 kabupaten/kota. Y utama sementara (`y_enhanced`, versi `v2`) menghitung 4.283 dari 4.415 *Protests*. Sebanyak 108 kejadian berstatus review dan 24 unallocated. Definisi akhir menunggu persetujuan kelompok.
+- **Unit analisis:** 514 kabupaten/kota
+- **Y:** log(laju protes per 100 ribu penduduk + 1); Y utama sementara `y_enhanced` (versi `v2`) menghitung 4.283 dari 4.415 *Protests*
+- **X:** kepadatan penduduk, ibu kota provinsi, % penduduk miskin, TPT, rata-rata lama sekolah, pengeluaran per kapita, % penduduk 15–24 tahun (2024). Teori dan referensi: [`research/variable_selection/`](research/variable_selection/README.md)
+- **Status:** analisis Tahap 0–9 selesai (lihat [roadmap](roadmap.md)); laporan belum ditulis. Definisi Y akhir menunggu persetujuan kelompok.
 
-> Data mentah ACLED tidak disertakan di repository ini.
+> Data mentah dan data olahan tidak disertakan di repository ini. Semuanya dapat diunduh
+> ulang dengan langkah di bawah, kecuali ekstrak ACLED yang harus diunduh sendiri dari ACLED.
+
+## Menjalankan analisis lengkap
+
+### 1. Environment
+
+```powershell
+python -m venv .venv                     # Python 3.12
+.\.venv\Scripts\python.exe -m pip install -r requirements-spatial.txt ipykernel nbconvert
+.\.venv\Scripts\python.exe -m ipykernel install --sys-prefix --name gwr-venv --display-name "Python (.venv gwr)"
+```
+
+### 2. Data yang perlu disiapkan sendiri
+
+| Data | Cara | Lokasi |
+| --- | --- | --- |
+| Ekstrak ACLED Indonesia, 20 Okt 2024 – 16 Nov 2025 | Unduh dari [ACLED](https://acleddata.com/) (perlu akun) | `data/raw/acled/*.csv` |
+| Key BPS WebAPI | Daftar gratis di [webapi.bps.go.id/developer](https://webapi.bps.go.id/developer/), salin `.env.example` ke `.env`, isi `BPS_API_KEY=` | `.env` (diabaikan Git) |
+
+Data lain diunduh otomatis: batas BIG, master BPS, indikator BPS, dan penduduk Dukcapil
+(`db/wilayah_penduduk.sql` dari [cahyadsn/wilayah](https://github.com/cahyadsn/wilayah), lisensi MIT,
+sesuai Kepmendagri 300.2.2-2138/2025).
+
+### 3. Jalankan
+
+Buka `notebooks/02_analisis_spasial.ipynb` dengan kernel **Python (.venv gwr)** dan jalankan
+semua sel, atau dari terminal:
+
+```powershell
+.\.venv\Scripts\python.exe -m nbconvert --to notebook --execute --inplace `
+    --ExecutePreprocessor.kernel_name=gwr-venv --ExecutePreprocessor.timeout=3600 `
+    notebooks/02_analisis_spasial.ipynb
+```
+
+Notebook mengunduh batas BIG (±600 MB) dan master BPS bila belum ada, lalu menjalankan
+script di `scripts/` secara berurutan. Hasil ditulis ke `results/tables/` dan `results/figures/`.
+
+| Script | Isi |
+| --- | --- |
+| `download_spatial_sources` | Master kode BPS 2025-I (SIG BPS) dan batas kab/kota BIG Sep 2023 |
+| `prepare_big_sep2023`, `quarantine_big_slivers` | Validasi dan perbaikan batas (lihat `docs/boundaries.md`) |
+| `prepare_population` | Penduduk Dukcapil Des 2024, dicocokkan ke kode BPS lewat kode PUM |
+| `prepare_bps_indicators` | IPM, RLS, pengeluaran per kapita, % miskin, TPT, kelompok umur (BPS WebAPI, 2024) |
+| `build_analysis_dataset` | Gabungan Y, penduduk, dan X per kode BPS |
+| `eda_spatial` | VIF, perbandingan bobot spasial, Moran's I, LISA, peta |
+| `model_global` | OLS dengan SE robust HC3 dan diagnostik |
+| `model_gwr` | GWR adaptive bisquare (AICc), peta koefisien lokal, uji variabilitas (`--variability N`) |
+| `robustness` | Negative Binomial, KNN k=6, empat kebijakan Y |
+
+Spesifikasi model (daftar X, seed) ada di `src/protest_analysis/config.py`.
 
 ## Mereproduksi tabel regional
 

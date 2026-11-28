@@ -59,7 +59,7 @@ Temuan penting: `admin2` ACLED tidak membedakan kabupaten vs kota bernama sama
 ## Tahap 5 — Diagnostik Y dan pemilihan pendekatan
 
 - [x] Hitung proporsi wilayah dengan Y utama sementara nol (114/514, sekitar 22,18%)
-- [x] Poisson dengan offset log(penduduk) → dispersi Pearson 10,16 dengan X (31,85 tanpa X; 7,94 tanpa Jakarta Pusat) → `results/tables/05_dispersion.csv`
+- [x] Poisson dengan offset log(penduduk) → dispersi Pearson 9,79 dengan 7 X (31,85 tanpa X) → `results/tables/05_dispersion.csv`
 - [x] **Putuskan pendekatan:** dispersi berat → Y = log(laju per 100 ribu + 1), OLS dan GWR; NegBin sebagai uji ketahanan
 
 | Hasil | Pendekatan | Non-spasial | Spasial |
@@ -111,5 +111,5 @@ Temuan penting: `admin2` ACLED tidak membedakan kabupaten vs kota bernama sama
 | 1 | Kategori ACLED dan ambang `geo_precision` | terbuka; pipeline sementara memakai *Protests* presisi 1; usulan: *Protests* + *Violent demonstration* presisi 1 (sensitivitas: *Protests* saja) |
 | 2 | Variabel X final dan tahun datanya | **diputuskan** (2024): `log_kepadatan`, `ibukota_prov`, `p_miskin`, `tpt`, `rls`, `log_pengeluaran`, `p_muda`; VIF maks 3,93 |
 | 3 | Sumber batas wilayah dan sistem kode | BIG September 2023 dan master BPS 2025-I |
-| 5 | Y = jumlah (GWPR) atau laju (GWR) | **diputuskan:** dispersi Pearson 10,16 ≫ 2 → Y = log(laju + 1), OLS + GWR |
+| 5 | Y = jumlah (GWPR) atau laju (GWR) | **diputuskan:** dispersi Pearson 9,79 ≫ 2 → Y = log(laju + 1), OLS + GWR |
 | 6 | Jenis matriks bobot spasial | **diputuskan:** KNN k=8, satu komponen terhubung; sensitivitas k=6 |
