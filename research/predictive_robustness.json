@@ -1,0 +1,12 @@
+{
+  "version":"predictive_v1",
+  "input_config":"research/core_experiment.json",
+  "designs":{"longitude":[0,0],"latitude":[1,0],"longitude_buffer100":[0,100]},
+  "outer":5,"inner":4,
+  "grid_step":16,"grid_min":32,"upper_refinement":[0,1,2,4,8],
+  "specs":{
+    "core":["population_bps_jun2024","longitude_3c","latitude_3c",["poverty_pct_2024_publication","rls_2023"]],
+    "seven_matched":["population_bps_jun2024","longitude_3c","latitude_3c",["poverty_pct_2024_publication","rls_2023","log_density_bps","ibukota_prov","tpt_pct_2024","log_pengeluaran","youth_pct_2024"]],
+    "seven_group":["population_dukcapil_des2024","longitude_remote_rebuilt","latitude_remote_rebuilt",["log_kepadatan","ibukota_prov","poverty_pct_2024_web","tpt_pct_2024","rls_2024","log_pengeluaran","youth_pct_2024"]]
+  }
+}

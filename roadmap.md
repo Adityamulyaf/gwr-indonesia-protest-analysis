@@ -117,3 +117,8 @@ Temuan penting: `admin2` ACLED tidak membedakan kabupaten vs kota bernama sama
 
 ## Rekonsiliasi
 Keputusan bertanda diputuskan di atas merujuk pada eksperimen ec274e1. Spesifikasi gabungan masih menunggu kesepakatan kelompok. Lihat [kontrak rekonsiliasi](docs/reconciliation.md).
+
+### Validasi prediksi spasial
+
+- [x] Memvalidasi OLS dan GWR Gaussian terhadap mgwr dan menjalankan lima fold geografis pada spesifikasi inti. [Validasi core_v1](docs/core_validation.md)
+- [x] Menguji grid bandwidth hingga kapasitas latih internal, pita lintang, dan buffer 100 km untuk spesifikasi inti dan tujuh prediktor. Semua 514 kode memperoleh prediksi pada setiap rancangan. [Hasil gabungan dan per fold](docs/predictive_robustness.md)
