@@ -22,6 +22,12 @@ ROW = re.compile(r"\('(\d{2}\.\d{2})','([^']*)','(\d+)','(\d+)','(\d+)'\)")
 
 
 def main():
+    if not SOURCE.exists():
+        import requests
+        SOURCE.parent.mkdir(parents=True, exist_ok=True)
+        response = requests.get(URL, timeout=120)
+        response.raise_for_status()
+        SOURCE.write_bytes(response.content)
     text = SOURCE.read_text(encoding="utf-8")
     rows = ROW.findall(text)
     pop = pd.DataFrame(rows, columns=["kode_pum", "nama_kemendagri", "pria", "wanita", "penduduk"])

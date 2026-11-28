@@ -116,7 +116,7 @@ def main():
                                   edgecolor="#ffffff", ax=ax, legend=True,
                                   legend_kwds={"shrink": 0.6, "orientation": "horizontal", "pad": 0.02})
         ax.set_axis_off()
-        ax.set_title(f"{LABELS[name]} — signifikan di {int(frame.sig.sum())} kab/kota", loc="left",
+        ax.set_title(f"{LABELS[name]}: signifikan di {int(frame.sig.sum())} kab/kota", loc="left",
                      fontsize=10, color="#191919")
     fig.suptitle("Koefisien lokal GWR. Abu-abu: tidak signifikan (alpha terkoreksi uji berganda); "
                  "biru negatif, merah positif; X distandardisasi.", x=0.01, ha="left", fontsize=10, color="#666666")
