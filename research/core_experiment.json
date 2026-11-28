@@ -1,0 +1,20 @@
+{
+  "version": "core_v1",
+  "status": "proposed",
+  "input": "data/processed/reconciliation/v2/crosswalk.csv",
+  "sha256": "c35c0057e3d710ba785358d9eb7586f754f69b7e0b122b3295fbd4af523a11d4",
+  "count": "y_enhanced",
+  "population": "population_bps_jun2024",
+  "predictors": ["poverty_pct_2024_publication", "rls_2023"],
+  "coordinates": ["longitude_3c", "latitude_3c"],
+  "distance": "haversine_km_R6371",
+  "kernel": "adaptive_bisquare",
+  "bandwidth_candidates": [32, 64, 96, 128, 192, 256, 320, 400, 512],
+  "outer_folds": 5,
+  "inner_folds": 4,
+  "fold_method": "equal-count contiguous longitude bands, ties ordered by BPS code",
+  "inner_score": "pooled squared error with complete validation coverage",
+  "full_score": "minimum Gaussian AICc over frozen grid",
+  "moran_knn": 8,
+  "extended_reference": "ec274e1:src/protest_analysis/config.py"
+}
