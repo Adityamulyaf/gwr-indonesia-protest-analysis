@@ -1,0 +1,4 @@
+model,df_resid,dispersi_pearson,AIC
+Poisson null,513.0,31.85,8680.3
+Poisson + X,507.0,10.16,5045.8
+NegBin + X,507.0,alpha=0.889 (p=1.9e-30),2786.2
