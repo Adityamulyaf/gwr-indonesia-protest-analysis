@@ -69,7 +69,8 @@ Temuan penting: `admin2` ACLED tidak membedakan kabupaten vs kota bernama sama
 
 ## Tahap 6 — Kumpulkan X dan eksplorasi
 
-- [x] Unduh data X, gabungkan dengan Y berdasarkan kode wilayah → `data/processed/analysis_kabkota.{gpkg,csv}`
+- [x] Master 3C lokal mencakup 514 wilayah × 21 kolom, tiga indikator BPS dan empat Y. Skrip serta tes tersedia.
+- [x] Baseline kelompok: unduh data X, gabungkan dengan Y berdasarkan kode wilayah → `data/processed/analysis_kabkota.{gpkg,csv}`
 - [x] Tangani nilai hilang dan outlier (tidak ada nilai hilang; outlier adalah nilai asli, dipertahankan)
 - [x] Cek multikolinearitas (korelasi, VIF): semua VIF < 5, maks 3,93 → `results/tables/06_vif.csv`
 - [x] Peta sebaran Y dan X → `results/figures/06_map_y.png`, `06_maps_x.png`
@@ -113,3 +114,6 @@ Temuan penting: `admin2` ACLED tidak membedakan kabupaten vs kota bernama sama
 | 3 | Sumber batas wilayah dan sistem kode | BIG September 2023 dan master BPS 2025-I |
 | 5 | Y = jumlah (GWPR) atau laju (GWR) | **diputuskan:** dispersi Pearson 10,16 ≫ 2 → Y = log(laju + 1), OLS + GWR |
 | 6 | Jenis matriks bobot spasial | **diputuskan:** KNN k=8, satu komponen terhubung; sensitivitas k=6 |
+
+## Rekonsiliasi
+Keputusan bertanda diputuskan di atas merujuk pada eksperimen ec274e1. Spesifikasi gabungan masih menunggu kesepakatan kelompok. Lihat [kontrak rekonsiliasi](docs/reconciliation.md).

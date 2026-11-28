@@ -11,7 +11,25 @@ wilayah berbeda antar daerah.
 
 > Data mentah ACLED tidak disertakan di repository ini.
 
+Worktree rekonsiliasi mempertemukan master 3C dengan input yang diperoleh ulang dan hasil model kelompok pada `ec274e1`. Tabel silang, asal data, batas verifikasi, dan spesifikasi sementara dijelaskan dalam [catatan rekonsiliasi](docs/reconciliation.md).
+
 ## Mereproduksi tabel regional
+
+### Master penelitian Milestone 3C
+
+Dari root repository dengan masukan lokal 2A, 2C dan 3B tersedia, jalankan:
+
+```powershell
+$env:PATH = (Resolve-Path .venv/gwr-project/Lib/site-packages/pyogrio.libs).Path + ';' + $env:PATH
+.\.venv\gwr-project\Scripts\python.exe -m src.protest_analysis.data.integrate
+.\.venv\gwr-project\Scripts\python.exe -m unittest discover -s tests -v
+```
+
+Direktori lokal `data/processed/model_dataset/v1/` memuat master.csv (514 × 21), dictionary.csv, manifest.json dan validation.json. Baca kode wilayah sebagai teks. Proses mencocokkan kode, nama dan induk dengan master SIG BPS, memeriksa hash sumber, serta mempertahankan jumlah dan satuan asli. Untuk peta poligon, hubungkan master ke layer BIG yang sudah tersedia melalui bps_kabkota.
+
+Centroid seluruh poligon dan titik interior dihitung dalam EPSG:6933, proyeksi luas setara dengan satu kerangka nasional. Titik utama memakai point-on-surface dari komponen dengan luas terbesar untuk memperoleh titik interior yang konsisten pada wilayah kepulauan. Kedua pasangan koordinat dikembalikan ke EPSG:4326 dalam urutan bujur, lintang. Dari 514 wilayah, 264 memiliki lebih dari satu komponen dan 36 centroid jatuh di luar interior. Daftarnya tersedia di validation.json. Identifikasi laut memerlukan masker daratan/perairan. Lokasi utama adalah wakil geometri; lokasi penduduk, pusat pemerintahan dan pulau berpenduduk terbesar dapat berbeda. EPSG:6933 digunakan untuk konstruksi titik, sedangkan pemilihan metrik jarak GWR merupakan keputusan tersendiri.
+
+### Keluaran alokasi Milestone 2C
 
 Dari root repo, gunakan interpreter proyek dan ekstrak yang lolos pemeriksaan SHA-256 Milestone 1. Batas BIG September 2023, master BPS 2025 semester I, serta laporan validasi lokal diperlukan. Petunjuk dan sumber tersedia di [persiapan batas](docs/boundaries.md).
 
