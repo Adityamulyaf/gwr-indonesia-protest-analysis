@@ -88,7 +88,7 @@ def main():
 
     # Maps
     fig, ax = plt.subplots(figsize=(12, 5.2))
-    choropleth(ax, g, "log_laju", "Laju protes per kab/kota, Okt 2024–Nov 2025 — log(laju per 100 ribu penduduk + 1)")
+    choropleth(ax, g, "log_laju", "Laju protes per kab/kota, Okt 2024–Nov 2025: log(laju per 100 ribu penduduk + 1)")
     fig.savefig(FIGURES / "06_map_y.png", dpi=200, bbox_inches="tight", facecolor="#ffffff")
     plt.close(fig)
 
