@@ -8,7 +8,7 @@ melihat apakah hubungan antara aksi protes dan faktor-faktor wilayah berbeda ant
 - **Unit analisis:** 514 kabupaten/kota
 - **Y:** log(laju aksi protes per 100 ribu penduduk + 1). Kejadian ACLED *Protests* + *Violent demonstration* (tanpa *Mob violence*), kebijakan alokasi `enhanced` (versi `v2`): 4.526 dari 4.661 kejadian. *Protests* saja (4.283) dipakai sebagai uji sensitivitas
 - **X:** kepadatan penduduk, ibu kota provinsi, % penduduk miskin, TPT, rata-rata lama sekolah, pengeluaran per kapita, % penduduk 15–24 tahun (2024). Teori dan referensi: [`research/variable_selection/`](research/variable_selection/README.md)
-- **Status:** analisis Tahap 0–9 selesai (lihat [roadmap](roadmap.md)); draf laporan di [`report/draft_laporan.md`](report/draft_laporan.md). Validasi silang spasial perlu dijalankan ulang pada Y utama.
+- **Status:** analisis Tahap 0–9 selesai (lihat [roadmap](roadmap.md)); draf laporan di [`report/draft_laporan.md`](report/draft_laporan.md).
 
 > Data mentah dan data olahan tidak disertakan di repository ini. Semuanya dapat diunduh
 > ulang dengan langkah di bawah, kecuali ekstrak ACLED yang harus diunduh sendiri dari ACLED.
@@ -59,7 +59,8 @@ script di `scripts/` secara berurutan. Hasil ditulis ke `results/tables/` dan `r
 | `eda_spatial` | VIF, perbandingan bobot spasial, Moran's I, LISA, peta |
 | `model_global` | OLS dengan SE robust HC3 dan diagnostik |
 | `model_gwr` | GWR adaptive bisquare (AICc), peta koefisien lokal, uji variabilitas (`--variability N`) |
-| `robustness` | Negative Binomial, KNN k=6, empat kebijakan Y |
+| `robustness` | Negative Binomial, KNN k=6, empat kebijakan alokasi, *Protests* saja |
+| `spatial_cv` | Validasi silang spasial lima blok OLS vs GWR (pita bujur, pita lintang, buffer 100 km) |
 
 Spesifikasi model (daftar X, seed) ada di `src/protest_analysis/config.py`.
 

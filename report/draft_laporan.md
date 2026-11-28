@@ -7,7 +7,7 @@ tabel "TABEL I" dengan judul di atas, gambar "Gbr. 1" dengan keterangan di bawah
 dan referensi bernomor [n] sesuai urutan kutipan.
 Penanda [TODO] = perlu isian kelompok sebelum dipindah ke LaTeX/Word.
 Semua angka diambil dari results/tables/ (Y utama: Protests + Violent demonstration)
-dan docs/predictive_robustness.md (validasi silang, masih Y Protests saja).
+termasuk validasi silang spasial (results/tables/10_spatial_cv_*.csv).
 -->
 
 # Pemodelan Spasial Sebaran Aksi Protes di Indonesia Tahun 2024–2025: Perbandingan Model Non-Spasial dan Model Spasial
@@ -18,7 +18,7 @@ dan docs/predictive_robustness.md (validasi silang, masih Y Protests saja).
 
 ---
 
-***Abstrak*:** Aksi protes di Indonesia tidak tersebar merata antarwilayah, tetapi faktor yang berkaitan dengan sebarannya jarang dikaji pada tingkat kabupaten/kota dengan memperhitungkan heterogenitas spasial. Penelitian ini memodelkan laju aksi protes di 514 kabupaten/kota selama tahun pertama pemerintahan baru (20 Oktober 2024 – 16 November 2025) menggunakan 4.526 kejadian demonstrasi damai dan demonstrasi dengan kekerasan dari ACLED yang dialokasikan ke batas wilayah resmi. Variabel penjelas dipilih berdasarkan teori deprivasi relatif, mobilisasi sumber daya, struktur kesempatan politik, dan *youth bulge*. Model non-spasial Ordinary Least Squares (OLS) dibandingkan dengan Geographically Weighted Regression (GWR). Laju protes mengelompok secara spasial (Moran's I = 0,154; p = 0,001) dengan klaster tinggi di Indonesia timur. OLS menjelaskan 33,1% variasi dan menyisakan autokorelasi residual (I = 0,183). GWR menaikkan R² menjadi 0,462, menurunkan AICc sebesar 66,4, dan memangkas autokorelasi residual menjadi 0,079. Status ibu kota provinsi berpengaruh positif di seluruh wilayah, sedangkan pendidikan, proporsi penduduk muda, kepadatan, dan pengangguran hanya signifikan di wilayah tertentu; kepadatan bahkan berbalik arah antara Indonesia tengah dan Papua. Validasi silang spasial lima blok menunjukkan GWR juga memberikan galat prediksi lebih rendah daripada OLS, meskipun selisihnya kecil. [TODO: perbarui kalimat validasi silang dengan angka Y utama setelah CV dijalankan ulang.] Hasil ini menunjukkan bahwa hubungan antara karakteristik wilayah dan protes bersifat tidak stasioner secara spasial.
+***Abstrak*:** Aksi protes di Indonesia tidak tersebar merata antarwilayah, tetapi faktor yang berkaitan dengan sebarannya jarang dikaji pada tingkat kabupaten/kota dengan memperhitungkan heterogenitas spasial. Penelitian ini memodelkan laju aksi protes di 514 kabupaten/kota selama tahun pertama pemerintahan baru (20 Oktober 2024 – 16 November 2025) menggunakan 4.526 kejadian demonstrasi damai dan demonstrasi dengan kekerasan dari ACLED yang dialokasikan ke batas wilayah resmi. Variabel penjelas dipilih berdasarkan teori deprivasi relatif, mobilisasi sumber daya, struktur kesempatan politik, dan *youth bulge*. Model non-spasial Ordinary Least Squares (OLS) dibandingkan dengan Geographically Weighted Regression (GWR). Laju protes mengelompok secara spasial (Moran's I = 0,154; p = 0,001) dengan klaster tinggi di Indonesia timur. OLS menjelaskan 33,1% variasi dan menyisakan autokorelasi residual (I = 0,183). GWR menaikkan R² menjadi 0,462, menurunkan AICc sebesar 66,4, dan memangkas autokorelasi residual menjadi 0,079. Status ibu kota provinsi berpengaruh positif di seluruh wilayah, sedangkan pendidikan, proporsi penduduk muda, kepadatan, dan pengangguran hanya signifikan di wilayah tertentu; kepadatan bahkan berbalik arah antara Indonesia tengah dan Papua. Validasi silang spasial lima blok menunjukkan GWR juga memberikan galat prediksi lebih rendah daripada OLS pada ketiga rancangan blok, meskipun selisihnya kecil (RMSE turun 0,7–3,2%). Hasil ini menunjukkan bahwa hubungan antara karakteristik wilayah dan protes bersifat tidak stasioner secara spasial.
 
 ***Index Terms*:** aksi protes, ACLED, geographically weighted regression, heterogenitas spasial, autokorelasi spasial, validasi silang spasial, Indonesia
 
@@ -226,18 +226,18 @@ GWR mengungguli OLS pada seluruh ukuran dalam sampel (Tabel V). Penurunan AICc s
 | OLS | 8,0 | 0,331 | 0,322 | 947,32 | 183,40 | 0,183 (p = 0,001) |
 | GWR | 29,1 | 0,462 | 0,430 | 880,93 | 147,48 | 0,079 (p = 0,001) |
 
-Hasil validasi silang spasial disajikan pada Tabel VI. GWR memberikan RMSE dan MAE gabungan lebih rendah daripada OLS pada ketiga rancangan blok. Penurunan RMSE berkisar 0,76–3,39% dan penurunan MAE 1,81–4,69%. Keunggulan terbesar justru muncul pada rancangan dengan buffer 100 km, sehingga keunggulan GWR tidak semata berasal dari kebocoran informasi tetangga dekat. Namun GWR tidak selalu unggul di setiap fold: pada pita bujur paling timur (Maluku–Papua), RMSE GWR lebih tinggi (0,988 vs 0,921). Pada fold ini, median jarak wilayah uji ke wilayah latih terdekat mencapai 672 km. R² *out-of-fold* kedua model rendah (0,20–0,29), yang menunjukkan bahwa sebagian besar variasi laju protes belum dijelaskan oleh tujuh variabel struktural ini.
+Hasil validasi silang spasial disajikan pada Tabel VI. GWR memberikan RMSE dan MAE gabungan lebih rendah daripada OLS pada ketiga rancangan blok. Penurunan RMSE berkisar 0,71–3,24% dan penurunan MAE 2,42–4,50%. Keunggulan terbesar justru muncul pada rancangan dengan buffer 100 km, sehingga keunggulan GWR tidak semata berasal dari kebocoran informasi tetangga dekat. Namun GWR tidak selalu unggul di setiap fold: pada pita bujur paling timur (Maluku–Papua), RMSE GWR lebih tinggi (1,014 vs 0,940). Pada fold ini, median jarak wilayah uji ke wilayah latih terdekat mencapai 672 km. R² *out-of-fold* kedua model rendah (0,19–0,30), yang menunjukkan bahwa sebagian besar variasi laju protes belum dijelaskan oleh tujuh variabel struktural ini.
 
 **TABEL VI**
 **Validasi Silang Spasial Lima Blok (Gabungan *Out-of-Fold*, n = 514)**
 
 | Rancangan blok | RMSE OLS / GWR | Δ RMSE | MAE OLS / GWR | Δ MAE | R² OLS / GWR |
 | --- | --- | ---: | --- | ---: | --- |
-| Pita bujur | 0,642 / 0,637 | −0,76% | 0,493 / 0,475 | −3,62% | 0,203 / 0,215 |
-| Pita lintang | 0,613 / 0,604 | −1,44% | 0,477 / 0,468 | −1,81% | 0,272 / 0,293 |
-| Pita bujur + buffer 100 km | 0,640 / 0,619 | −3,39% | 0,493 / 0,470 | −4,69% | 0,206 / 0,259 |
+| Pita bujur | 0,656 / 0,651 | −0,71% | 0,505 / 0,487 | −3,60% | 0,194 / 0,205 |
+| Pita lintang | 0,623 / 0,610 | −2,13% | 0,485 / 0,473 | −2,42% | 0,272 / 0,302 |
+| Pita bujur + buffer 100 km | 0,654 / 0,633 | −3,24% | 0,505 / 0,482 | −4,50% | 0,198 / 0,249 |
 
-*[TODO: angka Tabel VI dan paragraf di atasnya masih memakai Y Protests saja (`docs/predictive_robustness.md`, spesifikasi `seven_group`). Validasi silang perlu dijalankan ulang pada Y utama (Protests + Violent demonstration), lalu tabel dan teks diperbarui.]*
+*Bandwidth GWR dipilih ulang di setiap fold dengan validasi silang internal empat blok. Pada Y Protests saja, GWR juga unggul di ketiga rancangan (RMSE turun 0,76–3,39%).*
 
 ### E. Uji Ketahanan
 

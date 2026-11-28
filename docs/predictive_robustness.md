@@ -100,3 +100,13 @@ O/G menyatakan OLS dan GWR. Jarak adalah minimum, median dan maksimum jarak titi
 | seven_group | longitude_buffer100 | 3 | 385/103 | 176/271 | 116.1 / 280.7 / 465.7 | 0.335 / 0.331 | 0.460 / 0.434 | 0.343 / 0.413 |
 | seven_group | longitude_buffer100 | 4 | 389/103 | 176/274 | 109.3 / 312.6 / 541.7 | 0.502 / 0.440 | 0.650 / 0.578 | 0.173 / 0.346 |
 | seven_group | longitude_buffer100 | 5 | 405/102 | 273/277 | 109.3 / 715.3 / 2062.6 | 0.731 / 0.759 | 0.914 / 0.942 | 0.100 / 0.043 |
+
+## Pembaruan: Y utama Protests + Violent demonstration
+
+Hasil di atas memakai Y *Protests* saja. Validasi silang pada Y utama dijalankan dengan prosedur yang sama (fungsi `split`, `grid`, `blocks`, `design`, `local` dari `predictive_robustness.py` dan `validate_core.py`) melalui `scripts/spatial_cv.py`, langsung pada `data/processed/analysis_kabkota.gpkg`. Untuk Y *Protests* saja, skrip itu mereproduksi persis angka `seven_group`. Hasil: `results/tables/10_spatial_cv_metrics.csv`.
+
+| Blok | RMSE O/G | Delta RMSE (%) | MAE O/G | Delta MAE (%) | R2 O/G |
+|---|---|---|---|---|---|
+| longitude | 0.656 / 0.651 | -0.71 | 0.505 / 0.487 | -3.60 | 0.194 / 0.205 |
+| latitude | 0.623 / 0.610 | -2.13 | 0.485 / 0.473 | -2.42 | 0.272 / 0.302 |
+| longitude_buffer100 | 0.654 / 0.633 | -3.24 | 0.505 / 0.482 | -4.50 | 0.198 / 0.249 |

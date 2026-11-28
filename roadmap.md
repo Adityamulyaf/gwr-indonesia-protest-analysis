@@ -123,4 +123,4 @@ Keputusan di atas mengikuti alur analisis kelompok, termasuk pembaruan dispersi 
 
 - [x] Memvalidasi OLS dan GWR Gaussian terhadap mgwr dan menjalankan lima fold geografis pada spesifikasi inti. [Validasi core_v1](docs/core_validation.md)
 - [x] Menguji grid bandwidth hingga kapasitas latih internal, pita lintang, dan buffer 100 km untuk spesifikasi inti dan tujuh prediktor. Semua 514 kode memperoleh prediksi pada setiap rancangan. [Hasil gabungan dan per fold](docs/predictive_robustness.md)
-- [ ] Validasi silang spasial dijalankan ulang pada Y utama (*Protests* + *Violent demonstration*); hasil di atas masih Y *Protests* saja.
+- [x] Validasi silang spasial pada Y utama (*Protests* + *Violent demonstration*) dengan prosedur yang sama → `scripts/spatial_cv.py`, `results/tables/10_spatial_cv_*.csv`. GWR unggul di ketiga rancangan (RMSE turun 0,71–3,24%). Versi *Protests* saja mereproduksi persis angka `seven_group` di atas.

@@ -2,7 +2,9 @@
 import argparse
 import hashlib
 import json
+import io
 import re
+import subprocess
 from pathlib import Path
 
 import geopandas as gpd
@@ -14,6 +16,7 @@ from scripts.prepare_population import ROW
 
 ROOT = Path(__file__).resolve().parents[1]
 KEY = "bps_kabkota"
+BASELINE = "ec274e1"  # Protests-only group baseline
 Y_TOTALS = {"y_conservative": 3165, "y_ambiguity_resolved": 3953,
             "y_enhanced": 4283, "y_permissive": 4391}
 
@@ -77,7 +80,14 @@ def run(backup, raw, out):
     if len(master) != 514 or master.bps_provinsi.nunique() != 38:
         raise ValueError("SIG master coverage")
     table = keyed(csv("3c", data / "processed/model_dataset/v1/master.csv"), expected=master.index)
-    lisa = keyed(csv("lisa", ROOT / "results/tables/06_lisa.csv"), expected=master.index)
+    # The 3C master counts Protests only, so compare it with the Protests-only baseline
+    # tables at BASELINE, not with results/ (now Protests + Violent demonstration).
+    blob = subprocess.run(["git", "show", f"{BASELINE}:results/tables/06_lisa.csv"], cwd=ROOT,
+                          capture_output=True, check=True).stdout
+    files["lisa"] = {"path": f"{BASELINE}:results/tables/06_lisa.csv",
+                     "sha256": hashlib.sha256(blob).hexdigest()}
+    lisa = keyed(pd.read_csv(io.BytesIO(blob), dtype={KEY: str, "bps_provinsi": str}),
+                 expected=master.index)
     geo = keyed(gpd.read_file(source("geometry", data / "spatial/big_sep2023/kabkota_analysis.gpkg"),
                               layer="kabkota"), expected=master.index)
     for frame in (lisa, geo, master):
