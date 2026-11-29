@@ -51,3 +51,5 @@ desktop.ini
 
 
 .history
+# PDF hasil kompilasi laporan
+report/*.pdf

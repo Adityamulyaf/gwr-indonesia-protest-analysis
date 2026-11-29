@@ -1,0 +1,537 @@
+\documentclass[conference]{IEEEtran}
+\IEEEoverridecommandlockouts
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[indonesian]{babel}
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{graphicx}
+\usepackage{textcomp}
+\usepackage{xcolor}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{adjustbox}
+\usepackage{xurl}
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+
+% Gambar: unggah PNG dari results/figures/ ke folder figures/ di Overleaf.
+% Path kedua dipakai bila dikompilasi langsung dari folder report/ di repo.
+\graphicspath{{figures/}{../results/figures/}}
+
+\addto\captionsindonesian{%
+  \renewcommand{\abstractname}{Abstrak}%
+  \renewcommand{\refname}{Referensi}%
+  \renewcommand{\tablename}{Tabel}%
+  \renewcommand{\figurename}{Gambar}%
+}
+\renewcommand{\IEEEkeywordsname}{Kata Kunci}
+
+% Penanda isian yang belum lengkap (tampil merah saat dikompilasi).
+\newcommand{\todo}[1]{\textcolor{red}{[TODO: #1]}}
+\newcommand{\Rsq}{R\textsuperscript{2}}
+\newcommand{\MI}{Moran's \textit{I}}
+\newcommand{\var}[1]{\texttt{#1}}
+
+% Hindari celah lebar di sekitar judul subbab akibat kolom yang diregangkan.
+\raggedbottom
+
+\begin{document}
+
+\title{Pemodelan Spasial Sebaran Aksi Protes di Indonesia Tahun 2024--2025: Perbandingan Model Non-Spasial dan Model Spasial}
+
+\author{
+\IEEEauthorblockN{Firizqi Aditya Mulya (L0124016), Fathoni Nugraho (L0124055), Devan Huda Fadhilah (L0124095),\\
+Rifa Arya Purbadi (L0124118), Rhefa Alea Davendra (L0123120)}
+\IEEEauthorblockA{\textit{Informatika, Universitas Sebelas Maret}\\
+Surakarta, Indonesia}
+}
+
+\maketitle
+
+\begin{abstract}
+Aksi protes di Indonesia tidak tersebar merata antarwilayah, tetapi faktor yang berkaitan dengan sebarannya jarang dikaji pada tingkat kabupaten/kota dengan memperhitungkan heterogenitas spasial. Penelitian ini memodelkan laju aksi protes di 514 kabupaten/kota selama tahun pertama pemerintahan baru (20 Oktober 2024 sampai 16 November 2025) menggunakan 4.526 kejadian demonstrasi damai dan demonstrasi dengan kekerasan dari ACLED yang dialokasikan ke batas wilayah resmi. Variabel penjelas dipilih berdasarkan teori deprivasi relatif, mobilisasi sumber daya, struktur kesempatan politik, dan \textit{youth bulge}. Model non-spasial \textit{Ordinary Least Squares} (OLS) dibandingkan dengan \textit{Geographically Weighted Regression} (GWR). Laju protes mengelompok secara spasial (\MI{} sebesar 0,154; \textit{p} = 0,001) dengan klaster tinggi di Indonesia timur. OLS menjelaskan 33,1\% variasi dan menyisakan autokorelasi residual (\MI{} sebesar 0,183). GWR menaikkan \Rsq{} menjadi 0,462, menurunkan AICc sebesar 66,4, dan memangkas autokorelasi residual menjadi 0,079. Status ibu kota provinsi berpengaruh positif di seluruh wilayah, sedangkan pendidikan, proporsi penduduk muda, kepadatan, dan pengangguran hanya signifikan di wilayah tertentu; kepadatan bahkan berbalik arah antara Indonesia tengah dan Papua. Validasi silang spasial lima blok menunjukkan GWR juga memberikan galat prediksi lebih rendah daripada OLS pada ketiga rancangan blok, meskipun selisihnya kecil (RMSE turun 0,7 sampai 3,2\%). Hasil ini menunjukkan bahwa hubungan antara karakteristik wilayah dan protes bersifat tidak stasioner secara spasial.
+\end{abstract}
+
+\begin{IEEEkeywords}
+aksi protes, ACLED, \textit{geographically weighted regression}, heterogenitas spasial, autokorelasi spasial, validasi silang spasial, Indonesia
+\end{IEEEkeywords}
+
+% =====================================================================
+\section{Pendahuluan}
+
+Tahun pertama pemerintahan Presiden Prabowo Subianto, yang dilantik pada 20 Oktober 2024, ditandai gelombang aksi protes di berbagai daerah di Indonesia. Pada Februari 2025, mahasiswa di Jakarta, Yogyakarta, Medan, dan kota lain menggelar aksi ``Indonesia Gelap'' menentang pemotongan anggaran pendidikan untuk efisiensi belanja, perluasan peran militer di ranah sipil, dan kelangkaan gas bersubsidi \cite{voa2025gelap}. Pada akhir Agustus 2025, protes terhadap tunjangan perumahan anggota Dewan Perwakilan Rakyat (DPR) sebesar Rp50 juta per bulan meluas ke banyak kota setelah seorang pengemudi ojek daring, Affan Kurniawan, tewas terlindas kendaraan taktis polisi di Jakarta \cite{aljazeera2025}. Data Armed Conflict Location \& Event Data (ACLED) mencatat 4.415 demonstrasi damai (\textit{Protests}) dan 246 demonstrasi dengan kekerasan (\textit{Violent demonstration}) pada periode tersebut. Kejadian ini tidak tersebar merata: Jakarta Pusat mencatat 347 kejadian, sementara 108 kabupaten/kota tidak mencatat satu pun.
+
+Pertanyaan tentang mengapa protes lebih sering terjadi di suatu daerah dapat dijawab dengan beberapa teori. Teori deprivasi relatif menekankan keluhan akibat kesenjangan antara harapan dan kondisi ekonomi \cite{gurr1970}, teori mobilisasi sumber daya menekankan kapasitas untuk mengorganisasi aksi \cite{mccarthy1977}, dan struktur kesempatan politik menekankan keberadaan sasaran institusional \cite{eisinger1973}. Model regresi global seperti \textit{Ordinary Least Squares} (OLS) mengasumsikan bahwa hubungan tersebut sama di seluruh wilayah. Untuk negara kepulauan dengan keragaman sosial, ekonomi, dan politik sebesar Indonesia, asumsi ini patut dipertanyakan. \textit{Geographically Weighted Regression} (GWR) \cite{brunsdon1996,fotheringham2002} melonggarkan asumsi tersebut dengan mengestimasi koefisien untuk setiap lokasi.
+
+Penelitian ini bertujuan untuk:
+\begin{enumerate}
+\item memetakan sebaran laju protes per kabupaten/kota dan menguji autokorelasi spasialnya;
+\item mengidentifikasi faktor wilayah yang berasosiasi dengan laju protes menggunakan OLS;
+\item menguji apakah hubungan tersebut bervariasi antarwilayah menggunakan GWR; dan
+\item membandingkan kedua model berdasarkan kecocokan dalam sampel dan kemampuan prediksi di luar sampel melalui validasi silang spasial.
+\end{enumerate}
+
+Kontribusi penelitian ini adalah (a) prosedur alokasi kejadian ACLED ke kabupaten/kota berdasarkan batas resmi Badan Informasi Geospasial (BIG) dan kode Badan Pusat Statistik (BPS) 2025 yang terdokumentasi dan dapat direproduksi; dan (b) perbandingan OLS dan GWR yang tidak hanya memakai ukuran dalam sampel, tetapi juga validasi silang berbasis blok geografis.
+
+% =====================================================================
+\section{Tinjauan Pustaka}
+
+\subsection{Teori Penyebab Protes}
+
+\subsubsection{Deprivasi relatif dan keluhan ekonomi}
+Gurr \cite{gurr1970} berpendapat bahwa kesenjangan antara harapan dan kemampuan memenuhi harapan memicu ketidakpuasan yang dapat berujung pada aksi kolektif. Kurer dkk. \cite{kurer2019} menemukan bahwa keluhan ekonomi objektif berhubungan dengan partisipasi protes. Brancati \cite{brancati2014} menunjukkan bahwa kondisi ekonomi yang memburuk mendorong munculnya protes prodemokrasi. Di Indonesia, Barron dkk. \cite{barron2009} dan Tadjoeddin \cite{tadjoeddin2012} menemukan kaitan antara kemiskinan, pembangunan ekonomi, dan konflik lokal, sedangkan Tadjoeddin dkk. \cite{tadjoeddin2001} mengaitkan ketimpangan regional dengan konflik vertikal. Teori ini mendasari variabel persentase penduduk miskin dan tingkat pengangguran terbuka.
+
+\subsubsection{Mobilisasi sumber daya}
+McCarthy dan Zald \cite{mccarthy1977} menekankan bahwa keluhan saja tidak cukup; aksi memerlukan sumber daya dan organisasi. Konsentrasi penduduk perkotaan menurunkan biaya koordinasi dan memperbesar potensi perlawanan \cite{wallace2013}. Dalton dkk. \cite{dalton2010} menunjukkan bahwa pendidikan dan pembangunan meningkatkan kecenderungan protes. McAdam \cite{mcadam1986} memperkenalkan konsep ketersediaan biografis: individu tanpa ikatan kerja lebih mudah terlibat. Teori ini mendasari variabel kepadatan penduduk, rata-rata lama sekolah, dan pengeluaran per kapita.
+
+\subsubsection{Struktur kesempatan politik}
+Eisinger \cite{eisinger1973} berpendapat bahwa protes diarahkan pada institusi dan pejabat yang dapat dijangkau. Ibu kota provinsi menjadi tempat kedudukan gubernur dan Dewan Perwakilan Rakyat Daerah (DPRD) provinsi sehingga menjadi sasaran aksi.
+
+\subsubsection{Youth bulge}
+Urdal \cite{urdal2006} menemukan bahwa proporsi penduduk muda yang besar berhubungan dengan risiko kekerasan politik, karena kelompok ini memiliki ongkos peluang rendah untuk terlibat dalam aksi. Proporsi penduduk 15--24 tahun juga menjadi proksi kasar populasi pelajar dan mahasiswa yang dominan dalam protes 2025.
+
+\subsection{Geographically Weighted Regression}
+
+GWR \cite{brunsdon1996,fotheringham2002} memperluas regresi linear dengan membiarkan koefisien berubah menurut lokasi. Koefisien di lokasi $i$ diestimasi dengan kuadrat terkecil berbobot, dengan bobot yang menurun seiring jarak dari $i$. GWR telah dipakai untuk kajian sosial di tingkat kabupaten/kota di Indonesia, misalnya kerawanan kriminalitas di Sumatra dengan prediktor rata-rata lama sekolah, kepadatan penduduk, dan pengangguran \cite{ilma2024}. Untuk data hitungan tersedia varian \textit{Geographically Weighted Poisson Regression} (GWPR) \cite{nakaya2005}. Data kejadian ACLED \cite{raleigh2010} telah luas dipakai dalam studi konflik dan protes, tetapi pemodelan spasial lokal protes di Indonesia pada tingkat kabupaten/kota masih jarang. Pendekatan yang paling dekat adalah O'Loughlin dan Witmer \cite{oloughlin2011}, yang memodelkan laju kejadian kekerasan per penduduk di 143 wilayah Kaukasus Utara dengan GWR untuk menemukan korelat kekerasan yang bersifat lokal. Ingram dan Marchesini da Costa \cite{ingram2019} menunjukkan bahwa signifikansi, arah, dan besaran pengaruh faktor politik terhadap tingkat pembunuhan berbeda antar-5.562 munisipalitas Brasil. Kedua studi menunjukkan bahwa determinan kekerasan politik dan sosial dapat bersifat tidak stasioner secara spasial; penelitian ini menerapkan gagasan yang sama pada aksi protes.
+
+% =====================================================================
+\section{Data dan Metode}
+
+\subsection{Unit Analisis dan Variabel Respons}
+
+Unit analisis adalah 514 kabupaten/kota menurut kode BPS 2025 semester I (38 provinsi). Batas wilayah memakai layer BIG edisi 7 September 2023 \cite{big2023} yang dipadankan dengan kode BPS \cite{bpssig} melalui kode wilayah Kementerian Dalam Negeri (kode PUM).
+
+Data kejadian berasal dari ACLED \cite{raleigh2010} untuk Indonesia, 20 Oktober 2024 sampai 16 November 2025 (4.978 kejadian: 4.415 \textit{Protests} dan 563 \textit{Riots}), diunduh pada 16 November 2026 \cite{acled}. Dalam klasifikasi ACLED, demonstrasi terdiri atas \textit{Protests} (peserta tidak melakukan kekerasan; 98\% berupa aksi damai) dan \textit{Violent demonstration} (peserta melakukan kekerasan atau perusakan); keduanya adalah aksi protes. Sub-kategori \textit{Riots} lainnya, \textit{Mob violence} (main hakim sendiri dan bentrok antarkelompok), bukan aksi protes dan dikeluarkan. Himpunan kejadian kandidat dengan demikian mencakup 4.661 kejadian \textit{Protests} dan \textit{Violent demonstration}. Definisi ini mengikuti batas konseptual aksi protes dalam klasifikasi ACLED; \textit{Protests} saja dianalisis sebagai uji sensitivitas.
+
+Setiap kejadian dialokasikan ke kabupaten/kota dengan uji titik-dalam-poligon dan dicocokkan dengan label wilayah ACLED. Empat kebijakan alokasi disusun (Tabel~\ref{tab:alokasi}). Kebijakan utama adalah \textit{enhanced}, yang mengalokasikan 4.526 kejadian (97,1\%), termasuk 243 dari 246 \textit{Violent demonstration}; 111 kejadian masih memerlukan tinjauan dan 24 tidak teralokasi.
+
+\begin{table}[!t]
+\caption{Kebijakan Alokasi Kejadian ke Kabupaten/Kota}
+\label{tab:alokasi}
+\centering
+\footnotesize
+\begin{adjustbox}{max width=\columnwidth}
+\begin{tabular}{|>{\raggedright\arraybackslash}p{1.55cm}|>{\raggedright\arraybackslash}p{3.05cm}|r|r|}
+\hline
+\textbf{Kebijakan} & \textbf{Aturan ringkas} & \textbf{Teralokasi} & \textbf{Nol} \\
+\hline
+\textit{conservative} & Label provinsi dan kab/kota sesuai titik, presisi 1 & 3.343 & 157 \\
+\hline
+\textit{ambiguity\_ resolved} & + titik tunggal dalam himpunan label pada provinsi sama & 4.179 & 109 \\
+\hline
+\textbf{\textit{enhanced}} (utama) & + alias terverifikasi (Jakarta Pusat) & \textbf{4.526} & \textbf{108} \\
+\hline
+\textit{permissive} & + kandidat dengan presisi atau label meragukan & 4.637 & 93 \\
+\hline
+\end{tabular}
+\end{adjustbox}
+\end{table}
+
+Jumlah penduduk memakai data Direktorat Jenderal Kependudukan dan Pencatatan Sipil (Dukcapil) Desember 2024 yang tercantum dalam Keputusan Menteri Dalam Negeri (Kepmendagri) 300.2.2-2138/2025 \cite{kepmendagri2025}. Jumlah kejadian menunjukkan overdispersi (dispersi Pearson model Poisson dengan \textit{offset} dan seluruh X sebesar 10,21). Untuk membandingkan dua model regresi Gaussian pada skala yang sama, digunakan transformasi logaritmik laju kejadian:
+\begin{equation}
+y_i = \ln\left(1 + \frac{100\,000\,Y_i}{P_i}\right),
+\label{eq:y}
+\end{equation}
+dengan $Y_i$ jumlah kejadian teralokasi dan $P_i$ jumlah penduduk wilayah $i$. Laju tersebut menyatakan kejadian per 100 ribu penduduk selama keseluruhan periode pengamatan, bukan laju tahunan atau peluang seorang penduduk mengikuti protes. Transformasi logaritmik mengurangi kemencengan respons dan mengakomodasi nilai nol, tetapi tidak menjamin residual normal maupun homoskedastis. Model \textit{Negative Binomial} dengan \textit{offset} $\ln P_i$ dipakai sebagai uji ketahanan.
+
+\subsection{Variabel Penjelas}
+
+Tujuh variabel penjelas dipilih berdasarkan teori pada Bagian~II dan ketersediaan data lengkap untuk 514 wilayah (Tabel~\ref{tab:variabel}). Semua data BPS diambil melalui WebAPI BPS \cite{bpsapi} untuk tahun data 2024. Indeks Pembangunan Manusia tidak dipakai karena dua komponennya, yaitu rata-rata lama sekolah (RLS) dan pengeluaran per kapita, sudah masuk sebagai variabel tersendiri. Rasio Gini dan akses internet tidak tersedia lengkap pada tingkat kabupaten/kota.
+
+\begin{table*}[!t]
+\caption{Variabel Penjelas, Sumber, dan Dasar Teori}
+\label{tab:variabel}
+\centering
+\footnotesize
+\begin{tabularx}{\textwidth}{|l|L|p{3.1cm}|L|c|}
+\hline
+\textbf{Variabel} & \textbf{Definisi} & \textbf{Sumber dan acuan} & \textbf{Teori} & \textbf{Arah dugaan} \\
+\hline
+\var{log\_kepadatan} & ln(penduduk/km\textsuperscript{2}) & Dukcapil; luas poligon BIG & Mobilisasi sumber daya \cite{mccarthy1977,wallace2013} & + \\
+\var{ibukota\_prov} & 1 jika memuat ibu kota provinsi & Status 2025 & Kesempatan politik \cite{eisinger1973} & + \\
+\var{p\_miskin} & \% penduduk miskin (Maret) & BPS var 621 & Deprivasi relatif \cite{gurr1970,kurer2019,barron2009} & +/$-$ \\
+\var{tpt} & Tingkat pengangguran terbuka (Agustus), \% & BPS var 2824 & Keluhan ekonomi, ketersediaan biografis \cite{kurer2019,brancati2014,mcadam1986} & + \\
+\var{rls} & Rata-rata lama sekolah, tahun & BPS var 415 & Mobilisasi sumber daya \cite{dalton2010} & + \\
+\var{log\_pengeluaran} & ln(pengeluaran per kapita disesuaikan) & BPS var 416 & Sumber daya vs kesulitan ekonomi \cite{brancati2014,dalton2010} & +/$-$ \\
+\var{p\_muda} & \% penduduk 15--24 tahun & BPS var 2790 & \textit{Youth bulge} \cite{urdal2006} & + \\
+\hline
+\end{tabularx}
+\end{table*}
+
+Variabel penjelas menggunakan indikator struktural tahun 2024 dan referensi administratif tahun 2025. Sebagian periode acuan beririsan dengan periode pengamatan kejadian. Oleh karena itu, hasil diinterpretasikan sebagai asosiasi lintas wilayah, bukan hubungan sebab-akibat. Faktor inflasi varians (VIF) maksimum adalah 3,93 (\var{log\_pengeluaran}), di bawah ambang 5.
+
+\subsection{Matriks Bobot Spasial dan Autokorelasi}
+
+Matriks bobot spasial disusun dengan \textit{k-nearest neighbours} (KNN, $k = 8$) dari titik representatif poligon pada proyeksi luas sama EPSG:6933, dengan standardisasi baris. Nilai $k = 8$ adalah nilai terkecil di antara kandidat yang diuji yang menghubungkan seluruh 514 wilayah dalam satu komponen. Bobot berbasis persinggungan (\textit{queen contiguity}) tidak dipakai karena 52 wilayah kepulauan tidak memiliki tetangga. Autokorelasi global diuji dengan \MI{} \cite{moran1950} dan pola lokal dengan \textit{Local Indicators of Spatial Association} (LISA) \cite{anselin1995}, masing-masing dengan 999 permutasi. Dengan $z_i = y_i - \bar{y}$ dan bobot KNN $a_{ij}$ yang distandardisasi per baris, statistik global dinyatakan sebagai
+\begin{equation}
+I = \frac{n}{A_0}\,\frac{\sum_i \sum_j a_{ij} z_i z_j}{\sum_i z_i^2}, \qquad A_0 = \sum_i \sum_j a_{ij}.
+\label{eq:moran}
+\end{equation}
+Matriks KNN ini digunakan untuk diagnostik autokorelasi, bukan untuk estimasi koefisien GWR. Metrik jarak KNN pada proyeksi luas sama berbeda dari jarak lingkaran besar pada GWR. Peta LISA diperlakukan sebagai eksplorasi menggunakan ambang nominal $p < 0{,}05$, tanpa koreksi pengujian berganda.
+
+\subsection{Model Global (OLS)}
+
+\begin{equation}
+y_i = \beta_0 + \sum_{k=1}^{7} \beta_k x_{ik} + \varepsilon_i .
+\label{eq:ols}
+\end{equation}
+Dengan $n = 514$, matriks desain $\mathbf{X} \in \mathbb{R}^{n \times 8}$ memuat kolom intersep dan tujuh prediktor. Vektor $\mathbf{y} \in \mathbb{R}^{n}$ memuat respons log-laju. OLS mencari satu vektor koefisien global $\boldsymbol\beta$ dengan meminimalkan jumlah kuadrat residual:
+\begin{equation}
+J(\boldsymbol\beta) = \lVert \mathbf{y} - \mathbf{X}\boldsymbol\beta \rVert_2^2 .
+\label{eq:olsobj}
+\end{equation}
+Gradien fungsi objektif terhadap koefisien adalah
+\begin{equation}
+\nabla_{\boldsymbol\beta} J = -2\mathbf{X}^\top(\mathbf{y} - \mathbf{X}\boldsymbol\beta).
+\label{eq:olsgrad}
+\end{equation}
+Dengan menyamakan gradien dengan nol diperoleh persamaan normal $\mathbf{X}^\top\mathbf{X}\hat{\boldsymbol\beta} = \mathbf{X}^\top\mathbf{y}$. Jika matriks desain berperingkat penuh, solusinya adalah
+\begin{equation}
+\hat{\boldsymbol\beta}_{\mathrm{OLS}} = (\mathbf{X}^\top\mathbf{X})^{-1}\mathbf{X}^\top\mathbf{y}.
+\label{eq:olssol}
+\end{equation}
+Karena uji Breusch--Pagan menunjukkan heteroskedastisitas, signifikansi koefisien memakai galat baku \textit{robust} HC3 \cite{long2000}. Autokorelasi residual diuji dengan \MI. HC3 tidak dengan sendirinya mengoreksi ketergantungan spasial residual; inferensi koefisien karenanya perlu dibaca secara hati-hati.
+
+\subsection{Geographically Weighted Regression}
+
+\begin{equation}
+y_i = \beta_0(u_i,v_i) + \sum_{k=1}^{7} \beta_k(u_i,v_i)\, x_{ik} + \varepsilon_i ,
+\label{eq:gwr}
+\end{equation}
+dengan $(u_i,v_i)$ koordinat lokasi $i$. Berbeda dari OLS, GWR meminimalkan jumlah kuadrat residual berbobot pada setiap lokasi:
+\begin{equation}
+\begin{aligned}
+J_i(\boldsymbol\beta_i) &= \sum_{j=1}^{n} w_{ij}\left(y_j - \mathbf{x}_j^\top\boldsymbol\beta_i\right)^2 \\
+&= \mathbf{e}_i^\top \mathbf{W}_i \mathbf{e}_i ,
+\end{aligned}
+\label{eq:gwrobj}
+\end{equation}
+dengan $\mathbf{x}_j$ vektor prediktor termasuk intersep, $\mathbf{e}_i = \mathbf{y} - \mathbf{X}\boldsymbol\beta_i$, dan $\mathbf{W}_i = \mathrm{diag}(w_{i1}, \ldots, w_{in})$. Karena $\mathbf{W}_i$ simetris, gradiennya adalah
+\begin{equation}
+\nabla_{\boldsymbol\beta_i} J_i = -2\mathbf{X}^\top\mathbf{W}_i(\mathbf{y} - \mathbf{X}\boldsymbol\beta_i).
+\label{eq:gwrgrad}
+\end{equation}
+Gradien nol menghasilkan persamaan normal berbobot $\mathbf{X}^\top\mathbf{W}_i\mathbf{X}\hat{\boldsymbol\beta}_i = \mathbf{X}^\top\mathbf{W}_i\mathbf{y}$. Jika desain berbobot berperingkat penuh, koefisien lokal diperoleh melalui
+\begin{equation}
+\hat{\boldsymbol\beta}_i = \left(\mathbf{X}^\top \mathbf{W}_i \mathbf{X}\right)^{-1} \mathbf{X}^\top \mathbf{W}_i \mathbf{y}.
+\label{eq:beta}
+\end{equation}
+Jika $\mathbf{W}_i = \mathbf{I}_n$, persamaan~\eqref{eq:beta} kembali menjadi solusi OLS. Prediksi lokal adalah $\hat{y}_i = \mathbf{x}_i^\top\hat{\boldsymbol\beta}_i$.
+
+Bobot GWR ditentukan oleh \textit{kernel adaptive bisquare}:
+\begin{equation}
+w_{ij} = \begin{cases} \left[1 - (d_{ij}/b_i)^2\right]^2, & d_{ij} < b_i, \\ 0, & \text{lainnya.} \end{cases}
+\label{eq:kernel}
+\end{equation}
+Jarak lingkaran besar $d_{ij}$ dihitung dengan rumus Haversine. Jika $\phi$ adalah lintang dan $\lambda$ bujur dalam radian, maka
+\begin{equation}
+\begin{aligned}
+h_{ij} &= \sin^2\!\left(\frac{\phi_j - \phi_i}{2}\right) \\
+&\quad + \cos\phi_i \cos\phi_j \sin^2\!\left(\frac{\lambda_j - \lambda_i}{2}\right),
+\end{aligned}
+\label{eq:hav}
+\end{equation}
+\begin{equation}
+d_{ij} = 2R \arcsin\sqrt{h_{ij}},
+\label{eq:dist}
+\end{equation}
+dengan $R$ jari-jari bumi. \textit{Bandwidth} adaptif $b_i$ ditentukan dari jarak urutan ke-$N$ pada himpunan kalibrasi, mengikuti konvensi pustaka yang digunakan. Wilayah yang dekat memperoleh bobot lebih besar, sedangkan wilayah di luar \textit{bandwidth} memperoleh bobot nol. Pada estimasi dalam sampel, jumlah tetangga $N$ dipilih dengan meminimalkan \textit{Akaike Information Criterion} terkoreksi (AICc) \cite{hurvich1998}:
+\begin{equation}
+\mathrm{AICc} = n \ln(\hat\sigma^2) + n\ln(2\pi) + n\,\frac{n + \mathrm{tr}(\mathbf{S})}{n - 2 - \mathrm{tr}(\mathbf{S})},
+\label{eq:aicc}
+\end{equation}
+dengan $\hat\sigma^2 = \mathrm{RSS}/n$, $\mathrm{RSS} = \sum_i (y_i - \hat{y}_i)^2$, dan $\mathbf{S}$ matriks \textit{hat} yang memenuhi $\hat{\mathbf{y}} = \mathbf{S}\mathbf{y}$. Baris ke-$i$ dari $\mathbf{S}$ pada GWR adalah
+\begin{equation}
+\mathbf{s}_i^\top = \mathbf{x}_i^\top\left(\mathbf{X}^\top\mathbf{W}_i\mathbf{X}\right)^{-1}\mathbf{X}^\top\mathbf{W}_i .
+\label{eq:hatrow}
+\end{equation}
+Jejak $\mathrm{tr}(\mathbf{S})$ mengukur kompleksitas efektif model. X distandardisasi agar koefisien lokal dapat dibandingkan. Signifikansi lokal memakai alpha yang dikoreksi untuk uji berganda \cite{dasilva2016}. Variasi spasial tiap koefisien diuji dengan uji Monte Carlo 100 iterasi; karena resolusinya terbatas, hasil uji ini dipakai sebagai indikasi eksploratif variasi spasial. Estimasi memakai pustaka mgwr 2.2.1 \cite{oshan2019}.
+
+\subsection{Validasi Numerik Implementasi}
+
+Sebagai pemeriksaan independen, OLS dan GWR Gaussian diimplementasikan dengan NumPy menggunakan penyelesaian \textit{least squares}. Untuk GWR, fungsi objektif ekuivalen dengan $\lVert \mathbf{W}_i^{1/2}(\mathbf{y} - \mathbf{X}\boldsymbol\beta_i) \rVert_2^2$, sehingga invers eksplisit tidak diperlukan pada implementasi pembanding. Pengujian mencakup kasus $\mathbf{W}_i = \mathbf{I}_n$, jarak Haversine, \textit{kernel} bisquare, rank desain, dan \textit{bandwidth}. Pada contoh uji, koefisien, prediksi, matriks \textit{hat}, RSS, \Rsq, dan AICc konsisten dengan mgwr pada toleransi absolut $10^{-9}$ dan relatif $10^{-8}$. Pemeriksaan terhadap pustaka juga dilakukan pada spesifikasi inti \textit{Protests} saja (penduduk BPS Juni 2024, kemiskinan Maret 2024, dan RLS 2023). Validasi ini mendukung implementasi matematis, bukan verifikasi independen seluruh keluaran spesifikasi gabungan utama.
+
+\subsection{Evaluasi dan Uji Ketahanan}
+
+Kecocokan dalam sampel dibandingkan dengan \Rsq, \Rsq{} terkoreksi, AICc, dan \MI{} residual. Karena ukuran ini dapat menguntungkan model yang lebih fleksibel, kemampuan prediksi diuji dengan validasi silang spasial berbasis blok \cite{roberts2017}: 514 wilayah dibagi menjadi lima blok geografis berukuran hampir sama dengan tiga rancangan, yaitu (1) pita bujur (barat ke timur), (2) pita lintang (utara ke selatan), dan (3) pita bujur dengan \textit{buffer} 100~km yang mengeluarkan data latih di dekat wilayah uji. Pada setiap \textit{fold} luar, satu blok ditahan sebagai data uji. Standardisasi dan estimasi koefisien hanya memakai wilayah latih. Pemilihan \textit{bandwidth} GWR dilakukan dengan validasi silang internal empat blok dari data latih, bukan menggunakan respons uji luar. Prediksi GWR pada titik uji dihitung menggunakan koefisien lokal yang diestimasi dari observasi latih. OLS dan GWR dievaluasi pada \textit{fold} yang identik. Prediksi \textit{out-of-fold} (OOF) digabungkan pada skala log-laju, kemudian dihitung \textit{root mean squared error} (RMSE), \textit{mean absolute error} (MAE), dan \Rsq{} OOF:
+\begin{equation}
+\mathrm{RMSE} = \sqrt{\frac{1}{n}\sum_i \left(y_i - \hat{y}_i^{\mathrm{OOF}}\right)^2},
+\label{eq:rmse}
+\end{equation}
+\begin{equation}
+\mathrm{MAE} = \frac{1}{n}\sum_i \left|y_i - \hat{y}_i^{\mathrm{OOF}}\right|,
+\label{eq:mae}
+\end{equation}
+\begin{equation}
+R^2_{\mathrm{OOF}} = 1 - \frac{\sum_i \left(y_i - \hat{y}_i^{\mathrm{OOF}}\right)^2}{\sum_i \left(y_i - \bar{y}\right)^2}.
+\label{eq:r2oof}
+\end{equation}
+Metrik gabungan membobot setiap wilayah uji secara setara. Nilai RMSE dan MAE yang lebih kecil menunjukkan galat prediksi lebih rendah. Perbandingan antar-rancangan bersifat deskriptif karena wilayah pengamatan yang sama digunakan kembali.
+
+Uji ketahanan mencakup: (a) model \textit{Negative Binomial} dengan \textit{offset} penduduk; (b) bobot KNN $k = 6$; (c) keempat kebijakan alokasi pada Tabel~\ref{tab:alokasi}; dan (d) Y tanpa \textit{Violent demonstration} (\textit{Protests} saja).
+
+% =====================================================================
+\section{Hasil}
+
+\subsection{Statistik Deskriptif dan Autokorelasi Spasial}
+
+Rata-rata jumlah kejadian per kabupaten/kota adalah 8,8 (median 3, maksimum 347 di Jakarta Pusat), dan 108 wilayah (21,0\%) bernilai nol. Laju rata-rata adalah 2,04 kejadian per 100 ribu penduduk (median 0,76). Laju tertinggi terdapat di Jakarta Pusat (32,8), Kota Sorong (24,5), Kota Jayapura (24,2), Kota Palopo (19,1), dan Kota Ambon (16,4). Jumlah kejadian bulanan tertinggi terjadi pada September 2025 (547), disusul Februari (435) dan Agustus 2025 (409), bertepatan dengan dua gelombang aksi pada Bagian~I. Sebaran laju disajikan pada Gambar~\ref{fig:y}.
+
+Laju protes berautokorelasi spasial positif (\MI{} = 0,154; $z$ = 7,55; $p$ = 0,001). LISA (Gambar~\ref{fig:lisa}) mengidentifikasi 37 wilayah tinggi-tinggi, hampir seluruhnya di Indonesia timur (Papua 14, Sulawesi 12, Maluku 10, dan Kota Bogor), serta 34 wilayah rendah-rendah di Kalimantan (16), Sumatra (15), dan Bali--Nusa Tenggara (3). Terdapat pula 12 wilayah tinggi-rendah dan 16 rendah-tinggi.
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.9\textwidth]{06_map_y.png}
+\caption{Laju aksi protes per kabupaten/kota dalam skala respons $\ln(1 + \text{laju per 100 ribu penduduk})$, 20 Oktober 2024 sampai 16 November 2025.}
+\label{fig:y}
+\end{figure*}
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.9\textwidth]{06_lisa.png}
+\caption{Klaster LISA laju protes (KNN $k = 8$, 999 permutasi, $p < 0{,}05$).}
+\label{fig:lisa}
+\end{figure*}
+
+\subsection{Model Global (OLS)}
+
+OLS menjelaskan 33,1\% variasi laju protes (\Rsq{} terkoreksi 0,322; $F$ = 35,8; $p < 0{,}001$). Tiga variabel signifikan pada $\alpha = 0{,}05$ (Tabel~\ref{tab:ols}). Kabupaten/kota yang memuat ibu kota provinsi memiliki log-laju 1,22 lebih tinggi. Setiap tambahan satu tahun rata-rata lama sekolah berasosiasi dengan kenaikan log-laju 0,115, dan setiap tambahan satu poin persen penduduk miskin dengan kenaikan 0,022. Tingkat pengangguran terbuka (TPT) signifikan pada taraf 10\% ($p$ = 0,083). Kepadatan, pengeluaran per kapita, dan proporsi penduduk muda tidak signifikan secara global.
+
+\begin{table}[!t]
+\caption{Koefisien OLS (Galat Baku HC3)}
+\label{tab:ols}
+\centering
+\footnotesize
+\begin{adjustbox}{max width=\columnwidth}
+\begin{tabular}{|l|r|r|r|r|}
+\hline
+\textbf{Variabel} & \textbf{Koef.} & \textbf{GB HC3} & \textbf{$p$} & \textbf{Koef. std.} \\
+\hline
+Konstanta & $-$1,017 & 2,338 & 0,664 & 0,772 \\
+\var{log\_kepadatan} & 0,001 & 0,022 & 0,954 & 0,002 \\
+\var{ibukota\_prov} & \textbf{1,218} & 0,120 & $<$0,001 & 0,319 \\
+\var{p\_miskin} & \textbf{0,022} & 0,007 & 0,002 & 0,154 \\
+\var{tpt} & 0,028 & 0,016 & 0,083 & 0,055 \\
+\var{rls} & \textbf{0,115} & 0,028 & $<$0,001 & 0,185 \\
+\var{log\_pengeluaran} & $-$0,008 & 0,248 & 0,975 & $-$0,002 \\
+\var{p\_muda} & 0,024 & 0,023 & 0,292 & 0,038 \\
+\hline
+\end{tabular}
+\end{adjustbox}
+\end{table}
+
+Diagnostik menunjukkan residual heteroskedastis (Breusch--Pagan = 64,9; $p < 0{,}001$) dan tidak normal (Jarque--Bera = 55,6; $p < 0{,}001$). Bilangan kondisi 4,33 menandakan multikolinearitas tidak bermasalah. Residual masih berautokorelasi spasial (\MI{} = 0,183; $p$ = 0,001), sehingga asumsi independensi galat dilanggar dan terdapat pola spasial yang tidak ditangkap model global.
+
+\subsection{Geographically Weighted Regression}
+
+\textit{Bandwidth} optimal adalah 300 tetangga (58\% dari seluruh wilayah), yang menunjukkan variasi koefisien berskala regional, bukan sangat lokal. \Rsq{} lokal berkisar 0,37 sampai 0,58, tertinggi di Kalimantan dan Jawa (median 0,53 dan 0,50) dan terendah di Bali--Nusa Tenggara, Maluku, dan Papua (median 0,39 sampai 0,40). Bilangan kondisi lokal maksimum 7,11, jauh di bawah ambang 30, sehingga tidak ada masalah kolinearitas lokal. Ringkasan koefisien lokal terstandar disajikan pada Tabel~\ref{tab:gwr} dan petanya pada Gambar~\ref{fig:gwr}.
+
+\begin{table*}[!t]
+\caption{Ringkasan Koefisien Lokal GWR (X Terstandar, $N = 300$)}
+\label{tab:gwr}
+\centering
+\footnotesize
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{|l|r|r|r|r|r|r|}
+\hline
+\textbf{Variabel} & \textbf{Min} & \textbf{Median} & \textbf{Maks} & \textbf{Signifikan (+)} & \textbf{Signifikan ($-$)} & \textbf{$p$ variabilitas} \\
+\hline
+Konstanta & 0,502 & 0,731 & 0,970 & 514 & 0 & $<$0,01 \\
+\var{log\_kepadatan} & $-$0,180 & 0,142 & 0,336 & 145 & 27 & $<$0,01 \\
+\var{ibukota\_prov} & 0,176 & 0,245 & 0,423 & 514 & 0 & 0,01 \\
+\var{p\_miskin} & $-$0,100 & 0,072 & 0,172 & 0 & 0 & 0,03 \\
+\var{tpt} & $-$0,041 & 0,052 & 0,202 & 127 & 0 & $<$0,01 \\
+\var{rls} & $-$0,038 & 0,189 & 0,278 & 306 & 0 & 0,01 \\
+\var{log\_pengeluaran} & $-$0,199 & $-$0,001 & 0,159 & 0 & 0 & 0,01 \\
+\var{p\_muda} & $-$0,029 & 0,101 & 0,240 & 213 & 0 & $<$0,01 \\
+\hline
+\end{tabular}
+\end{adjustbox}
+\par\smallskip
+\parbox{\textwidth}{\centering\footnotesize Signifikansi lokal pada alpha terkoreksi 0,0138 ($|t| > 2{,}47$). $p$ variabilitas dari uji Monte Carlo 100 iterasi.}
+\end{table*}
+
+Pola utama koefisien lokal adalah sebagai berikut.
+\begin{itemize}
+\item \textbf{Ibu kota provinsi} signifikan positif di seluruh 514 wilayah, dengan efek terbesar di Papua (median 0,42) dan Maluku (0,40) dan terkecil di Sumatra (0,18).
+\item \textbf{Rata-rata lama sekolah} signifikan positif di 306 wilayah di Sumatra (94), Jawa (86), Sulawesi (53), Kalimantan (41), dan Bali--Nusa Tenggara (31), tetapi tidak signifikan di Maluku dan Papua (median mendekati nol).
+\item \textbf{Proporsi penduduk muda}, yang tidak signifikan secara global, signifikan positif di 213 wilayah, seluruhnya di Sulawesi (81), Kalimantan (41), Papua (41), Bali--Nusa Tenggara (29), dan Maluku (21); tidak ada di Jawa dan Sumatra.
+\item \textbf{Kepadatan penduduk} berbalik arah antarwilayah: signifikan positif di 145 wilayah di Sulawesi (58), Kalimantan (47), Bali--Nusa Tenggara (29), dan Jawa (11), tetapi signifikan negatif di 27 wilayah di Papua (23) dan Maluku (4). Inilah alasan koefisien globalnya mendekati nol.
+\item \textbf{TPT} signifikan positif di 127 wilayah, terutama di Sumatra (59), Papua (42), dan Maluku (20).
+\item \textbf{Persentase penduduk miskin} dan \textbf{pengeluaran per kapita} tidak signifikan di wilayah mana pun setelah koreksi uji berganda.
+\end{itemize}
+
+Uji variabilitas menolak hipotesis koefisien konstan untuk seluruh variabel ($p \le 0{,}03$). Nilai $p$ dihitung dari 100 iterasi sehingga resolusinya 0,01; untuk \var{p\_miskin} ($p$ = 0,03) bukti variasinya paling lemah.
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.95\textwidth,height=0.80\textheight,keepaspectratio]{08_gwr_coefficients.png}
+\caption{Koefisien lokal GWR (X terstandar). Wilayah tidak signifikan pada alpha terkoreksi ditampilkan abu-abu.}
+\label{fig:gwr}
+\end{figure*}
+
+\subsection{Perbandingan Model}
+
+GWR mengungguli OLS pada seluruh ukuran dalam sampel (Tabel~\ref{tab:banding}). Penurunan AICc sebesar 66,4 jauh melampaui ambang 3 yang lazim dipakai untuk menyatakan perbedaan bermakna. Autokorelasi residual turun lebih dari separuh, tetapi masih signifikan (\MI{} = 0,079; $p$ = 0,001).
+
+\begin{table}[!t]
+\caption{Perbandingan OLS dan GWR (Dalam Sampel)}
+\label{tab:banding}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\begin{adjustbox}{max width=\columnwidth}
+\begin{tabular}{|l|r|r|r|r|r|c|}
+\hline
+\textbf{Model} & \textbf{tr(S)} & \textbf{\Rsq} & \textbf{\Rsq{} \textit{adj.}} & \textbf{AICc} & \textbf{RSS} & \textbf{\MI{} residual} \\
+\hline
+OLS & 8,0 & 0,331 & 0,322 & 947,32 & 183,40 & 0,183 \\
+GWR & 29,1 & 0,462 & 0,430 & 880,93 & 147,48 & 0,079 \\
+\hline
+\end{tabular}
+\end{adjustbox}
+\par\smallskip
+\parbox{\columnwidth}{\centering\footnotesize RSS: jumlah kuadrat residual. \MI{} residual kedua model: $p$ = 0,001 (999 permutasi).}
+\end{table}
+
+Hasil validasi silang spasial disajikan pada Tabel~\ref{tab:cv}. GWR memberikan RMSE dan MAE gabungan lebih rendah daripada OLS pada ketiga rancangan blok. Penurunan RMSE berkisar 0,71 sampai 3,24\% dan penurunan MAE 2,42 sampai 4,50\%. Keunggulan terbesar justru muncul pada rancangan dengan \textit{buffer} 100~km, sehingga keunggulan GWR tidak semata berasal dari kebocoran informasi tetangga dekat. Namun GWR tidak selalu unggul di setiap \textit{fold}: pada pita bujur paling timur (Maluku--Papua), RMSE GWR lebih tinggi (1,014 vs 0,940). Pada \textit{fold} ini, median jarak wilayah uji ke wilayah latih terdekat mencapai 672~km. \Rsq{} \textit{out-of-fold} kedua model rendah (0,19 sampai 0,30), yang menunjukkan bahwa sebagian besar variasi laju protes belum dijelaskan oleh tujuh variabel struktural ini.
+
+\begin{table*}[!t]
+\caption{Validasi Silang Spasial Lima Blok (Gabungan \textit{Out-of-Fold}, $n = 514$)}
+\label{tab:cv}
+\centering
+\footnotesize
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{|l|c|r|c|r|c|}
+\hline
+\textbf{Rancangan blok} & \textbf{RMSE OLS / GWR} & \textbf{$\Delta$ RMSE} & \textbf{MAE OLS / GWR} & \textbf{$\Delta$ MAE} & \textbf{\Rsq{} OLS / GWR} \\
+\hline
+Pita bujur & 0,656 / 0,651 & $-$0,71\% & 0,505 / 0,487 & $-$3,60\% & 0,194 / 0,205 \\
+Pita lintang & 0,623 / 0,610 & $-$2,13\% & 0,485 / 0,473 & $-$2,42\% & 0,272 / 0,302 \\
+Pita bujur + \textit{buffer} 100 km & 0,654 / 0,633 & $-$3,24\% & 0,505 / 0,482 & $-$4,50\% & 0,198 / 0,249 \\
+\hline
+\end{tabular}
+\end{adjustbox}
+\par\smallskip
+\parbox{\textwidth}{\centering\footnotesize \textit{Bandwidth} GWR dipilih ulang di setiap \textit{fold} dengan validasi silang internal empat blok. Pada Y \textit{Protests} saja, GWR juga unggul di ketiga rancangan (RMSE turun 0,76 sampai 3,39\%).}
+\end{table*}
+
+\subsection{Uji Ketahanan}
+
+Model \textit{Negative Binomial} ($\alpha$ = 0,868; $p < 0{,}001$) mengonfirmasi arah utama OLS: ibu kota provinsi (\textit{incidence rate ratio}, IRR, per simpangan baku 1,49), RLS (1,68), dan kemiskinan (1,36) signifikan positif ($p < 0{,}001$). Berbeda dengan OLS, proporsi penduduk muda juga signifikan (IRR 1,16; $p$ = 0,005). Kepadatan, TPT, dan pengeluaran tetap tidak signifikan.
+
+GWR memberikan AICc lebih rendah daripada OLS pada seluruh skenario (Tabel~\ref{tab:robust}). Tanpa \textit{Violent demonstration} (\textit{Protests} saja), hasil hampir identik: \Rsq{} OLS 0,331 dan GWR 0,453, dengan jumlah wilayah signifikan per variabel hampir sama. Satu-satunya perbedaan penting adalah kepadatan: tanpa \textit{Violent demonstration}, kepadatan hanya signifikan positif (143 wilayah) dan tidak ada wilayah signifikan negatif. Efek negatif kepadatan di Papua dengan demikian berasal dari demonstrasi dengan kekerasan di wilayah berpenduduk jarang. Pada kebijakan \textit{conservative}, yang membuang 1.183 kejadian termasuk seluruh 347 kejadian Jakarta Pusat, koefisien kepadatan menjadi negatif pada OLS ($p$ = 0,030) dan bertanda campuran pada GWR (54 wilayah positif, 61 negatif), dan autokorelasi residual GWR tidak lagi signifikan (\MI{} = 0,016; $p$ = 0,177). Kesimpulan tentang kepadatan dengan demikian sensitif terhadap definisi Y, sedangkan kesimpulan tentang ibu kota provinsi dan RLS bertahan pada seluruh skenario.
+
+\begin{table*}[!t]
+\caption{Uji Ketahanan Definisi dan Kebijakan Y (KNN $k = 8$)}
+\label{tab:robust}
+\centering
+\footnotesize
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{|l|r|r|r|r|r|r|}
+\hline
+\textbf{Skenario Y} & \textbf{Total Y} & \textbf{\Rsq{} OLS} & \textbf{AICc OLS} & \textbf{\textit{Bandwidth} GWR} & \textbf{\Rsq{} GWR} & \textbf{AICc GWR} \\
+\hline
+\textit{conservative} & 3.343 & 0,187 & 1011,87 & 207 & 0,373 & 956,29 \\
+\textit{ambiguity\_resolved} & 4.179 & 0,306 & 953,29 & 313 & 0,442 & 883,26 \\
+\textbf{\textit{enhanced}} (utama) & \textbf{4.526} & \textbf{0,331} & \textbf{947,32} & \textbf{300} & \textbf{0,462} & \textbf{880,93} \\
+\textit{permissive} & 4.637 & 0,325 & 950,89 & 308 & 0,466 & 875,02 \\
+\textit{Protests} saja (\textit{enhanced}) & 4.283 & 0,331 & 931,10 & 313 & 0,453 & 870,10 \\
+\hline
+\end{tabular}
+\end{adjustbox}
+\par\smallskip
+\parbox{\textwidth}{\centering\footnotesize Dengan KNN $k = 6$, hasil OLS dan GWR identik (bobot hanya dipakai untuk \MI); \MI{} residual 0,208 (OLS) dan 0,095 (GWR).}
+\end{table*}
+
+% =====================================================================
+\section{Pembahasan}
+
+\subsection{Kesempatan Politik sebagai Faktor Paling Konsisten}
+Status ibu kota provinsi adalah satu-satunya variabel yang signifikan di seluruh wilayah dan pada semua spesifikasi. Hal ini sesuai dengan struktur kesempatan politik \cite{eisinger1973}: protes diarahkan ke tempat kedudukan pemerintah daerah. Efek yang lebih besar di Papua dan Maluku dapat dijelaskan oleh pemusatan institusi, media, dan perguruan tinggi di kota ibu kota pada wilayah dengan jaringan transportasi terbatas, sehingga aksi lebih terkonsentrasi di satu kota.
+
+\subsection{Sumber Daya Lebih Menonjol daripada Keluhan}
+RLS berasosiasi positif dengan protes di sebagian besar Indonesia bagian barat dan tengah, sejalan dengan model sumber daya \cite{mccarthy1977,dalton2010}. Sebaliknya, kemiskinan signifikan secara global (OLS dan \textit{Negative Binomial}) tetapi tidak signifikan secara lokal. Hal ini menunjukkan bahwa efek kemiskinan bersifat lemah dan tersebar: cukup untuk terdeteksi dengan seluruh sampel, tetapi tidak cukup kuat pada subsampel lokal setelah koreksi uji berganda. Dukungan terhadap teori deprivasi relatif dengan demikian terbatas. Hal ini sesuai dengan argumen bahwa kemiskinan objektif berbeda dari deprivasi relatif yang dirasakan \cite{gurr1970}.
+
+\subsection{Youth Bulge sebagai Fenomena Regional}
+Proporsi penduduk muda tidak signifikan dalam OLS, tetapi signifikan di 213 wilayah di Indonesia tengah dan timur dan signifikan dalam \textit{Negative Binomial}. Model global menyembunyikan hubungan ini karena efeknya mendekati nol di Jawa dan Sumatra. Ini adalah contoh langsung heterogenitas spasial yang menjadi alasan penggunaan GWR.
+
+\subsection{Kepadatan Berbalik Arah}
+Di Sulawesi, Kalimantan, dan Bali--Nusa Tenggara, wilayah yang lebih padat mencatat laju protes lebih tinggi, sesuai teori mobilisasi sumber daya \cite{mccarthy1977,wallace2013}. Di Papua hubungannya terbalik: wilayah berpenduduk jarang justru mencatat laju lebih tinggi. Hal ini sejalan dengan temuan Tadjoeddin \cite{tadjoeddin2012} bahwa permusuhan elektoral di Indonesia lebih tinggi di daerah yang kurang urban. Uji ketahanan menunjukkan efek negatif ini hanya muncul ketika demonstrasi dengan kekerasan dimasukkan, sehingga kemungkinan mencerminkan karakter aksi di Papua yang berbeda dari wilayah lain. Temuan ini juga menunjukkan bahwa koefisien global yang mendekati nol dapat menyembunyikan dua hubungan yang berlawanan.
+
+% VERIFIKASI KELOMPOK: paragraf berikut ditulis dari sumber chauvel2005, jubi2025, rnz2025.
+Konteks Papua membantu menjelaskan pola ini. Aksi di Papua banyak berkaitan dengan isu politik yang bersifat khas wilayah, termasuk aspirasi kebangsaan Papua yang berakar pada sejarah integrasi wilayah tersebut \cite{chauvel2005}, sehingga mobilisasinya tidak terlalu bergantung pada kepadatan penduduk atau kondisi sosial ekonomi. Contoh pada periode penelitian adalah penolakan pemindahan sidang empat tahanan politik Papua dari Sorong ke Makassar: aksi di Kota Sorong pada 27 Agustus 2025 berujung kericuhan, perusakan kantor pemerintahan, dan penangkapan sedikitnya 12 warga \cite{jubi2025}, lalu diikuti aksi di Manokwari dan Jayapura yang menuntut penyelidikan kekerasan aparat \cite{rnz2025}. Aksi semacam ini dipicu peristiwa politik, bukan oleh karakteristik struktural yang diukur variabel X, dan pada wilayah berpenduduk sedikit beberapa kejadian saja sudah menghasilkan laju per penduduk yang tinggi.
+
+\subsection{Klaster Indonesia Timur}
+Klaster tinggi-tinggi di Papua, Maluku, dan Sulawesi menunjukkan bahwa laju protes per penduduk di wilayah ini tinggi meskipun jumlah absolutnya lebih kecil dibandingkan Jawa. Sebagian dapat berasal dari isu lokal yang khas, dan sebagian dari efek penyebut penduduk yang kecil.
+
+% VERIFIKASI KELOMPOK: paragraf berikut adalah interpretasi penulis berdasarkan angka hasil, tanpa sumber berita khusus per kota.
+Kota-kota dengan laju tertinggi di luar Jakarta Pusat, yaitu Kota Sorong, Kota Jayapura, dan Kota Ambon, adalah pusat pemerintahan, pendidikan tinggi, dan media di wilayahnya. Aksi dari kabupaten sekitarnya cenderung terkonsentrasi di kota-kota ini, sedangkan jumlah penduduknya relatif kecil, sehingga laju per 100 ribu penduduk menjadi tinggi. Pola ini konsisten dengan besarnya koefisien ibu kota provinsi di Papua dan Maluku pada GWR. Karena laju pada wilayah berpenduduk kecil sensitif terhadap tambahan beberapa kejadian, klaster ini perlu dibaca bersama jumlah absolutnya (Gambar~\ref{fig:y}) dan tidak dapat diartikan sebagai intensitas protes per individu (lihat Keterbatasan).
+
+\subsection{Nilai Tambah GWR}
+Dalam sampel, GWR jelas lebih baik. Di luar sampel, keunggulannya konsisten tetapi kecil, dan GWR bisa lebih buruk ketika harus memprediksi wilayah yang jauh dari data latih. Implikasinya, GWR lebih tepat diposisikan sebagai alat untuk memahami variasi hubungan antarwilayah daripada alat prediksi. Autokorelasi residual GWR yang masih signifikan menunjukkan adanya proses spasial yang belum dimodelkan, misalnya difusi protes antarwilayah atau variabel yang belum tersedia seperti jumlah mahasiswa dan akses internet.
+
+\subsection{Keterbatasan}
+\begin{enumerate}
+\item \textit{Desain lintas wilayah.} Hasil adalah asosiasi, bukan hubungan sebab-akibat, dan tidak boleh diartikan pada tingkat individu (\textit{ecological fallacy}).
+\item \textit{Data kejadian.} ACLED bergantung pada liputan media. Akurasi data kejadian berbasis media bergantung pada cakupan pemberitaan \cite{weidmann2015}, dan studi konflik di Indonesia menunjukkan bahwa surat kabar tingkat provinsi hanya menangkap sebagian kecil kejadian yang tercatat media lokal \cite{barron2008}. Laju protes dengan demikian dapat bias ke wilayah dengan liputan lebih baik. Selain itu, 135 kejadian (2,9\%) tidak masuk Y utama.
+\item \textit{Penggabungan kategori.} Demonstrasi damai dan dengan kekerasan digabung dalam satu Y. Jumlah demonstrasi dengan kekerasan (243) terlalu sedikit untuk dimodelkan terpisah dengan GWR, padahal mekanismenya dapat berbeda.
+\item \textit{Ketidakcocokan waktu.} Batas BIG 2023, X 2024, dan kejadian 2024--2025; pemekaran dan perubahan batas dapat memengaruhi alokasi di dekat batas.
+\item \textit{Variabel terbatas.} Jumlah mahasiswa, akses internet, dan ketimpangan tidak tersedia lengkap; \var{p\_muda} hanya proksi kasar.
+\item \textit{Respons log-laju.} Transformasi $\ln(1 + \text{laju})$ memudahkan model Gaussian tetapi memberi bobot berlebih pada wilayah berpenduduk kecil.
+\item \textit{Modifiable areal unit problem (MAUP).} Hasil dapat berubah bila unit analisis diganti (misalnya provinsi atau kecamatan).
+\end{enumerate}
+
+% =====================================================================
+\section{Kesimpulan}
+
+Laju aksi protes di 514 kabupaten/kota Indonesia selama 20 Oktober 2024 sampai 16 November 2025 mengelompok secara spasial dengan klaster tinggi di Indonesia timur. OLS menunjukkan bahwa status ibu kota provinsi, rata-rata lama sekolah, dan persentase penduduk miskin berasosiasi positif dengan laju protes, tetapi model ini menyisakan autokorelasi spasial pada residual. GWR memberikan kecocokan lebih baik (\Rsq{} 0,462 vs 0,331; AICc turun 66,4) dan mengungkap bahwa pengaruh pendidikan, proporsi penduduk muda, kepadatan, dan pengangguran hanya berlaku di wilayah tertentu, bahkan kepadatan berbalik arah di Papua, sedangkan status ibu kota provinsi berpengaruh di seluruh wilayah. Validasi silang spasial mengonfirmasi bahwa GWR juga memprediksi sedikit lebih baik di luar sampel. Dengan demikian, model spasial lebih tepat untuk memodelkan sebaran protes di Indonesia, terutama untuk memahami perbedaan faktor pendorong antarwilayah.
+
+Penelitian lanjutan dapat (a) memakai \textit{Multiscale GWR} agar setiap variabel memiliki \textit{bandwidth} sendiri; (b) memakai GWPR atau \textit{Negative Binomial} lokal untuk data hitungan; (c) menambah variabel jumlah mahasiswa, akses internet, dan isu lokal; serta (d) memperluas periode ke 2015--2025 dengan \textit{Geographically and Temporally Weighted Regression} untuk melihat perubahan pola dari waktu ke waktu.
+
+% =====================================================================
+% Referensi format IEEE. Semua tercatat di research/literature_review/literature_matrix.csv.
+% Menyeimbangkan kolom halaman terakhir. Sesuaikan nomornya bila isi berubah.
+\IEEEtriggeratref{31}
+\begin{thebibliography}{00}
+\bibitem{voa2025gelap} Reuters, ``Students lead `Dark Indonesia' protests against budget cuts,'' \textit{Voice of America}, Feb. 20, 2025. [Online]. Available: \url{https://www.voanews.com/a/students-lead-dark-indonesia-protests-against-budget-cuts/7981720.html}
+\bibitem{aljazeera2025} Al Jazeera Staff, ``Why are antigovernment protests taking place in Indonesia?'' \textit{Al Jazeera}, Aug. 29, 2025. [Online]. Available: \url{https://www.aljazeera.com/news/2025/8/29/why-are-antigovernment-protests-taking-place-in-indonesia}
+\bibitem{gurr1970} T. R. Gurr, \textit{Why Men Rebel}. Princeton, NJ, USA: Princeton Univ. Press, 1970.
+\bibitem{mccarthy1977} J. D. McCarthy and M. N. Zald, ``Resource mobilization and social movements: A partial theory,'' \textit{Amer. J. Sociol.}, vol. 82, no. 6, pp. 1212--1241, 1977, doi: 10.1086/226464.
+\bibitem{eisinger1973} P. K. Eisinger, ``The conditions of protest behavior in American cities,'' \textit{Amer. Political Sci. Rev.}, vol. 67, no. 1, pp. 11--28, 1973.
+\bibitem{brunsdon1996} C. Brunsdon, A. S. Fotheringham, and M. E. Charlton, ``Geographically weighted regression: A method for exploring spatial nonstationarity,'' \textit{Geogr. Anal.}, vol. 28, no. 4, pp. 281--298, 1996, doi: 10.1111/j.1538-4632.1996.tb00936.x.
+\bibitem{fotheringham2002} A. S. Fotheringham, C. Brunsdon, and M. Charlton, \textit{Geographically Weighted Regression: The Analysis of Spatially Varying Relationships}. Chichester, U.K.: Wiley, 2002.
+\bibitem{kurer2019} T. Kurer, S. H\"ausermann, B. W\"uest, and M. Enggist, ``Economic grievances and political protest,'' \textit{Eur. J. Political Res.}, vol. 58, no. 3, pp. 866--892, 2019, doi: 10.1111/1475-6765.12318.
+\bibitem{brancati2014} D. Brancati, ``Pocketbook protests: Explaining the emergence of pro-democracy protests worldwide,'' \textit{Comparative Political Stud.}, vol. 47, no. 11, pp. 1503--1530, 2014, doi: 10.1177/0010414013512603.
+\bibitem{barron2009} P. Barron, K. Kaiser, and M. Pradhan, ``Understanding variations in local conflict: Evidence and implications from Indonesia,'' \textit{World Develop.}, vol. 37, no. 3, pp. 698--713, 2009.
+\bibitem{tadjoeddin2012} M. Z. Tadjoeddin, ``Electoral conflict and the maturity of local democracy in Indonesia: Testing the modernisation hypothesis,'' \textit{J. Asia Pacific Economy}, vol. 17, no. 3, pp. 476--497, 2012, doi: 10.1080/13547860.2012.694705.
+\bibitem{tadjoeddin2001} M. Z. Tadjoeddin, W. I. Suharyo, and S. Mishra, ``Regional disparity and vertical conflict in Indonesia,'' \textit{J. Asia Pacific Economy}, vol. 6, no. 3, pp. 283--304, 2001, doi: 10.1080/13547860120097368.
+\bibitem{wallace2013} J. Wallace, ``Cities, redistribution, and authoritarian regime survival,'' \textit{J. Politics}, vol. 75, no. 3, pp. 632--645, 2013, doi: 10.1017/S0022381613000340.
+\bibitem{dalton2010} R. J. Dalton, A. Van Sickle, and S. Weldon, ``The individual-institutional nexus of protest behaviour,'' \textit{Brit. J. Political Sci.}, vol. 40, no. 1, pp. 51--73, 2010, doi: 10.1017/S000712340999038X.
+\bibitem{mcadam1986} D. McAdam, ``Recruitment to high-risk activism: The case of Freedom Summer,'' \textit{Amer. J. Sociol.}, vol. 92, no. 1, pp. 64--90, 1986, doi: 10.1086/228463.
+\bibitem{urdal2006} H. Urdal, ``A clash of generations? Youth bulges and political violence,'' \textit{Int. Stud. Quart.}, vol. 50, no. 3, pp. 607--630, 2006.
+\bibitem{ilma2024} I. S. K. Ilma and H. Usman, ``Pendekatan analisis spasial untuk mengkaji kerawanan kriminalitas di Pulau Sumatra tahun 2022,'' \textit{J. Kependudukan Indonesia}, vol. 19, no. 1, pp. 55--68, 2024, doi: 10.55981/jki.2024.5044.
+\bibitem{nakaya2005} T. Nakaya, A. S. Fotheringham, C. Brunsdon, and M. Charlton, ``Geographically weighted Poisson regression for disease association mapping,'' \textit{Statist. Med.}, vol. 24, no. 17, pp. 2695--2717, 2005, doi: 10.1002/sim.2129.
+\bibitem{raleigh2010} C. Raleigh, A. Linke, H. Hegre, and J. Karlsen, ``Introducing ACLED: An armed conflict location and event dataset,'' \textit{J. Peace Res.}, vol. 47, no. 5, pp. 651--660, 2010, doi: 10.1177/0022343310378914.
+\bibitem{oloughlin2011} J. O'Loughlin and F. D. W. Witmer, ``The localized geographies of violence in the North Caucasus of Russia, 1999--2007,'' \textit{Ann. Assoc. Amer. Geogr.}, vol. 101, no. 1, pp. 178--201, 2011, doi: 10.1080/00045608.2010.534713.
+\bibitem{ingram2019} M. C. Ingram and M. Marchesini da Costa, ``Political geography of violence: Municipal politics and homicide in Brazil,'' \textit{World Develop.}, vol. 124, Art. no. 104592, 2019, doi: 10.1016/j.worlddev.2019.06.016.
+\bibitem{big2023} Badan Informasi Geospasial, ``Batas wilayah kabupaten/kota (BATAS\_KABKOTA\_AR), edisi 7 September 2023.'' [Online]. Available: \url{https://geoservices.big.go.id/rbi/rest/services/BATASWILAYAH/}
+\bibitem{bpssig} Badan Pusat Statistik, ``Kode relasi wilayah BPS--Kemendagri, semester I 2025,'' Sistem Informasi Geografis BPS. [Online]. Available: \url{https://sig.bps.go.id/kode-relasi}
+\bibitem{acled} Armed Conflict Location \& Event Data (ACLED), ``ACLED data export: Indonesia, 20 Oct. 2024--16 Nov. 2025.'' [Online]. Available: \url{https://acleddata.com} (accessed Nov. 16, 2026).
+\bibitem{kepmendagri2025} Kementerian Dalam Negeri Republik Indonesia, \textit{Keputusan Menteri Dalam Negeri Nomor 300.2.2-2138 Tahun 2025 tentang Pemberian dan Pemutakhiran Kode, Data Wilayah Administrasi Pemerintahan, dan Pulau}. Jakarta, Indonesia, 2025.
+\bibitem{bpsapi} Badan Pusat Statistik, ``WebAPI BPS.'' [Online]. Available: \url{https://webapi.bps.go.id}
+\bibitem{moran1950} P. A. P. Moran, ``Notes on continuous stochastic phenomena,'' \textit{Biometrika}, vol. 37, no. 1/2, pp. 17--23, 1950, doi: 10.1093/biomet/37.1-2.17.
+\bibitem{anselin1995} L. Anselin, ``Local indicators of spatial association: LISA,'' \textit{Geogr. Anal.}, vol. 27, no. 2, pp. 93--115, 1995, doi: 10.1111/j.1538-4632.1995.tb00338.x.
+\bibitem{long2000} J. S. Long and L. H. Ervin, ``Using heteroscedasticity consistent standard errors in the linear regression model,'' \textit{Amer. Statistician}, vol. 54, no. 3, pp. 217--224, 2000, doi: 10.2307/2685594.
+\bibitem{hurvich1998} C. M. Hurvich, J. S. Simonoff, and C.-L. Tsai, ``Smoothing parameter selection in nonparametric regression using an improved Akaike information criterion,'' \textit{J. Roy. Statist. Soc. B}, vol. 60, no. 2, pp. 271--293, 1998, doi: 10.1111/1467-9868.00125.
+\bibitem{dasilva2016} A. R. da Silva and A. S. Fotheringham, ``The multiple testing issue in geographically weighted regression,'' \textit{Geogr. Anal.}, vol. 48, no. 3, pp. 233--247, 2016, doi: 10.1111/gean.12084.
+\bibitem{oshan2019} T. M. Oshan, Z. Li, W. Kang, L. J. Wolf, and A. S. Fotheringham, ``mgwr: A Python implementation of multiscale geographically weighted regression for investigating process spatial heterogeneity and scale,'' \textit{ISPRS Int. J. Geo-Inf.}, vol. 8, no. 6, p. 269, 2019, doi: 10.3390/ijgi8060269.
+\bibitem{roberts2017} D. R. Roberts \textit{et al.}, ``Cross-validation strategies for data with temporal, spatial, hierarchical, or phylogenetic structure,'' \textit{Ecography}, vol. 40, no. 8, pp. 913--929, 2017, doi: 10.1111/ecog.02881.
+\bibitem{chauvel2005} R. Chauvel, \textit{Constructing Papuan Nationalism: History, Ethnicity, and Adaptation} (Policy Studies 14). Washington, DC, USA: East-West Center Washington, 2005.
+\bibitem{jubi2025} G. Kaliele, ``12 warga Sorong ditangkap pasca aksi tolak pemindahan tapol,'' \textit{Jubi Papua}, Aug. 27, 2025. [Online]. Available (terjemahan Inggris, Indoleft): \url{https://www.indoleft.org/news/2025-08-27/12-arrested-after-protest-against-transfer-of-papuan-political-prisoners-ends-in-riot.html}
+\bibitem{rnz2025} S. Suisuiki, ``Prisoner transfer sparks human rights concerns in West Papua,'' \textit{RNZ Pacific}, Sep. 4, 2025. [Online]. Available: \url{https://www.rnz.co.nz/international/pacific-news/572020/prisoner-transfer-sparks-human-rights-concerns-in-west-papua}
+\bibitem{weidmann2015} N. B. Weidmann, ``On the accuracy of media-based conflict event data,'' \textit{J. Conflict Resolution}, vol. 59, no. 6, pp. 1129--1149, 2015, doi: 10.1177/0022002714530431.
+\bibitem{barron2008} P. Barron and J. Sharpe, ``Local conflict in post-Suharto Indonesia: Understanding variations in violence levels and forms through local newspapers,'' \textit{J. East Asian Stud.}, vol. 8, no. 3, pp. 395--423, 2008, doi: 10.1017/S1598240800006482.
+\end{thebibliography}
+
+\end{document}

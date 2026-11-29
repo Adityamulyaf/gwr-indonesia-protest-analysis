@@ -99,7 +99,7 @@ Temuan penting: `admin2` ACLED tidak membedakan kabupaten vs kota bernama sama
 
 ## Tahap 10 — Penulisan dan finalisasi
 
-- [ ] Tulis laporan: pendahuluan, metode, hasil, pembahasan, keterbatasan (draf: `report/draft_laporan.md`)
+- [x] Tulis laporan: pendahuluan, metode, hasil, pembahasan, keterbatasan → `report/laporan.tex` (format IEEE)
 - [x] Pastikan notebook bisa dijalankan ulang dari awal
 - [ ] Lengkapi README dan sumber data
 - [ ] Pastikan data mentah ACLED tidak ikut ter-commit

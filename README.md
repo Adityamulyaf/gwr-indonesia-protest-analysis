@@ -8,7 +8,7 @@ melihat apakah hubungan antara aksi protes dan faktor-faktor wilayah berbeda ant
 - **Unit analisis:** 514 kabupaten/kota
 - **Y:** log(laju aksi protes per 100 ribu penduduk + 1). Kejadian ACLED *Protests* + *Violent demonstration* (tanpa *Mob violence*), kebijakan alokasi `enhanced` (versi `v2`): 4.526 dari 4.661 kejadian. *Protests* saja (4.283) dipakai sebagai uji sensitivitas
 - **X:** kepadatan penduduk, ibu kota provinsi, % penduduk miskin, TPT, rata-rata lama sekolah, pengeluaran per kapita, % penduduk 15–24 tahun (2024). Teori dan referensi: [`research/variable_selection/`](research/variable_selection/README.md)
-- **Status:** analisis Tahap 0–9 selesai (lihat [roadmap](roadmap.md)); draf laporan di [`report/draft_laporan.md`](report/draft_laporan.md).
+- **Status:** analisis Tahap 0–9 selesai (lihat [roadmap](roadmap.md)); laporan format IEEE di [`report/laporan.tex`](report/laporan.tex) (kompilasi bersama `report/IEEEtran.cls` dan gambar dari `results/figures/`).
 
 > Data mentah dan data olahan tidak disertakan di repository ini. Semuanya dapat diunduh
 > ulang dengan langkah di bawah, kecuali ekstrak ACLED yang harus diunduh sendiri dari ACLED.
