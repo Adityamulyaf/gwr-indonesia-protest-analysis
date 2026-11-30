@@ -476,7 +476,7 @@ Syarat tambahan: tersedia untuk 514 wilayah dan tahunnya dekat dengan 2024. Gini
 
 ### Multikolinearitas dan VIF
 
-Kalau dua X hampir sama, model bingung membagi pengaruhnya. VIF mengukurnya: regresikan satu X terhadap X lain, lalu $\mathrm{VIF} = 1/(1-R^2)$. Nilai 1 berarti bebas, ambang yang dipakai di sini adalah 5.
+Kalau dua X hampir sama, model bingung membagi pengaruhnya. VIF (*Variance Inflation Factor*, faktor inflasi varians) mengukurnya: regresikan satu X terhadap X lain, lalu $\mathrm{VIF} = 1/(1-R^2)$. Nilai 1 berarti bebas, ambang yang dipakai di sini adalah 5.
 
 ```python
 X = ["log_kepadatan", "ibukota_prov", "p_miskin", "tpt", "rls", "log_pengeluaran", "p_muda"]
@@ -545,6 +545,100 @@ bagian = (g.y.to_numpy() - pois.mu) ** 2 / pois.mu
 print("jumlah penyimpangan", round(bagian.sum(), 1))
 print("dispersi", round(bagian.sum() / (len(g) - 8), 2))
 ```
+
+**Multikolinearitas dan VIF itu apa, buat apa?**
+
+Multikolinearitas adalah keadaan ketika satu X bisa ditebak dari X lain, jadi informasinya tumpang tindih. Contohnya memasukkan tinggi badan dalam cm dan dalam inci sekaligus: model tidak tahu pengaruhnya milik yang mana.
+
+Akibatnya koefisien tidak stabil dan galat bakunya membesar, sehingga variabel yang berpengaruh bisa terlihat tidak signifikan. Tebakan y-nya sendiri bisa tetap baik. Jadi masalah utamanya ada pada penafsiran koefisien, padahal itu tujuan kita.
+
+VIF (*Variance Inflation Factor*) mengukurnya. Untuk setiap X, regresikan X itu terhadap enam X lainnya, ambil R²-nya, lalu hitung:
+
+$$
+\mathrm{VIF}_k = \frac{1}{1-R_k^2}
+$$
+
+| $R_k^2$ | VIF | Artinya |
+| --- | --- | --- |
+| 0 | 1 | Tidak bisa ditebak dari X lain |
+| 0,5 | 2 | Setengah variasinya bisa ditebak |
+| 0,8 | 5 | Ambang yang dipakai di sini |
+| 0,9 | 10 | Tumpang tindih kuat |
+| 1 | tak hingga | Salinan sempurna, OLS tidak punya solusi tunggal |
+
+VIF tertinggi kita adalah `log_pengeluaran`:
+
+$$
+R^2 = 1-\frac{1}{3{,}93} \approx 0{,}746, \qquad \sqrt{3{,}93} \approx 1{,}98
+$$
+
+Artinya sekitar 74,6% variasinya bisa dijelaskan enam X lain, dan galat bakunya sekitar 2 kali lebih besar dibanding kalau tidak tumpang tindih. Masih di bawah ambang 5, tetapi bukan berarti tanpa tumpang tindih. Ambang 5 adalah kebiasaan, ada juga yang memakai 10.
+
+VIF hanya membandingkan X dengan X lain. Y tidak ikut, jadi VIF tidak mengukur apakah X berpengaruh. VIF ini juga global. Pada GWR, kolinearitas bisa berbeda tiap wilayah, dan bilangan kondisi lokal maksimum kita 7,11 (tidak ada yang di atas 30).
+
+**R² itu apa?**
+
+Porsi variasi yang dijelaskan model, dibanding menebak semua data dengan rata-ratanya:
+
+$$
+R^2 = 1-\frac{\mathrm{RSS}}{\mathrm{TSS}}, \qquad \mathrm{RSS}=\sum_i(y_i-\hat y_i)^2, \qquad \mathrm{TSS}=\sum_i(y_i-\bar y)^2
+$$
+
+Contoh buatan dengan x = 1, 2, 3 dan rata-rata y = 3. Garis OLS-nya $\hat y = -2 + 2{,}5x$:
+
+| x | y asli | Tebakan OLS | (asli − tebakan)² | (asli − rata-rata)² |
+| --- | --- | --- | --- | --- |
+| 1 | 1 | 0,5 | 0,25 | 4 |
+| 2 | 2 | 3 | 1 | 1 |
+| 3 | 6 | 5,5 | 0,25 | 9 |
+| Jumlah | | | RSS = 1,5 | TSS = 14 |
+
+$$
+R^2 = 1-\frac{1{,}5}{14} \approx 0{,}893
+$$
+
+Pada model kita TSS = 274,2:
+
+$$
+R^2_{\mathrm{OLS}} = 1-\frac{183{,}4}{274{,}2} \approx 0{,}331, \qquad R^2_{\mathrm{GWR}} = 1-\frac{147{,}5}{274{,}2} \approx 0{,}462
+$$
+
+Pada data latih, R² OLS dengan intersep antara 0 dan 1. Di luar sampel R² bisa negatif, artinya lebih buruk daripada menebak rata-rata. R² tinggi tidak membuktikan sebab-akibat, dan cenderung naik saat model makin rumit, jadi kita juga memakai R² terkoreksi dan AICc.
+
+R² pada VIF memakai rumus yang sama, tetapi yang ditebak adalah satu X dari X lain, bukan y. R² model tinggi berarti cocok, sedangkan R² pada VIF tinggi berarti tumpang tindih.
+
+**R² pada VIF itu apa?**
+
+$R_k^2$ adalah R² dari regresi **satu X terhadap enam X lainnya**. Y (laju protes) tidak ikut. Untuk pengeluaran, yang ditebak adalah pengeluaran, penebaknya enam X lain:
+
+$$
+\text{pengeluaran}_i = a_0 + a_1\,\text{kepadatan}_i + a_2\,\text{ibu kota}_i + a_3\,\text{miskin}_i + a_4\,\text{TPT}_i + a_5\,\text{RLS}_i + a_6\,\text{pemuda}_i + u_i
+$$
+
+R² regresi itu 0,746, lalu dimasukkan ke rumus VIF:
+
+$$
+\mathrm{VIF} = \frac{1}{1-0{,}7455} \approx 3{,}93
+$$
+
+Regresi seperti ini dilakukan tujuh kali, sekali untuk tiap X:
+
+| X yang ditebak | $R_k^2$ | VIF | Galat baku membesar ($\sqrt{\mathrm{VIF}}$) |
+| --- | --- | --- | --- |
+| `log_pengeluaran` (Pengeluaran) | 0,746 | 3,93 | 1,98 kali |
+| `p_miskin` (Kemiskinan) | 0,556 | 2,25 | 1,50 kali |
+| `rls` (RLS) | 0,547 | 2,21 | 1,49 kali |
+| `log_kepadatan` (Kepadatan) | 0,478 | 1,92 | 1,38 kali |
+| `tpt` (TPT) | 0,331 | 1,49 | 1,22 kali |
+| `p_muda` (Penduduk muda) | 0,237 | 1,31 | 1,14 kali |
+| `ibukota_prov` (Ibu kota) | 0,199 | 1,25 | 1,12 kali |
+
+Nama *Variance Inflation Factor* (faktor inflasi varians) berasal dari kolom VIF: berapa kali **varians koefisien** membesar karena X tumpang tindih. VIF 3,93 berarti varians koefisiennya 3,93 kali lebih besar, dan galat bakunya (akar varians) 1,98 kali lebih besar. Varians di sini adalah varians koefisien, bukan varians jumlah protes di Bab 4.
+
+| | Yang ditebak | Penebak | Kalau R² tinggi |
+| --- | --- | --- | --- |
+| R² model | y (log-laju) | 7 X | Model cocok |
+| R² VIF | Satu X | 6 X lain | Tumpang tindih |
 
 ---
 
@@ -702,6 +796,107 @@ LISA di proyek bersifat eksploratif karena 514 uji dilakukan tanpa koreksi. [ter
 LISA sebenarnya nama keluarga ukuran lokal. Yang kita pakai adalah Local Moran. Alasannya [umum]: berpasangan dengan Moran's I, cocok untuk data kontinu, dan menunjukkan wilayah yang berbeda dari tetangganya (tinggi-rendah dan rendah-tinggi).
 
 Moran dan LISA mendeteksi pola, sedangkan OLS dan GWR memodelkan hubungan X dan Y. Alternatif GWR adalah SAR, SEM, atau Multiscale GWR.
+
+**Versi paling mudah: siswa di kelas**
+
+Bayangkan siswa duduk di kelas, dan kita tahu nilai ujiannya.
+
+- **Moran's I** bertanya: apakah siswa yang duduk berdekatan nilainya mirip? Jawabannya satu angka untuk seluruh kelas.
+- **LISA** bertanya: di kursi mana kelompoknya? Jawabannya satu label untuk tiap siswa.
+
+| Label LISA | Saya | Teman di sekitar |
+| --- | --- | --- |
+| Tinggi-tinggi | nilai tinggi | nilainya tinggi juga |
+| Rendah-rendah | nilai rendah | nilainya rendah juga |
+| Tinggi-rendah | nilai tinggi | nilainya rendah |
+| Rendah-tinggi | nilai rendah | nilainya tinggi |
+| Tidak signifikan | | polanya belum cukup kuat |
+
+Nilai p: suruh semua siswa bertukar kursi secara acak 999 kali. Kalau kursi acak tidak pernah sekelompok itu, pengelompokan aslinya sulit disebut kebetulan.
+
+Ganti siswa menjadi kabupaten/kota, nilai ujian menjadi laju protes (log), dan teman sekitar menjadi 8 wilayah terdekat. Itulah Bab 7.
+
+**Penjelasan Bab 7 dari nol**
+
+Pertanyaannya satu: apakah wilayah yang berdekatan punya nilai yang mirip? Langkahnya tentukan tetangga, hitung kemiripan (Moran's I), cek apakah itu kebetulan (nilai p), lalu cari letaknya (LISA).
+
+*Langkah 1, tetangga.* Empat kota berjajar, tetangganya yang bersebelahan:
+
+```text
+A --- B --- C --- D
+```
+
+Pada data asli, tetangga setiap wilayah adalah 8 wilayah terdekat (KNN k = 8). Contoh tetangga Kota Sorong: Kab. Sorong, Sorong Selatan, Tambrauw, Maybrat, Raja Ampat, Pegunungan Arfak, Manokwari, dan Teluk Bintuni.
+
+*Langkah 2, Moran's I.* Nilai A = 10, B = 8, C = 2, D = 0, dengan rata-rata 5:
+
+| Kota | Nilai | $z$ (nilai − 5) | Rata-rata $z$ tetangga | $z$ × tetangga | $z^2$ |
+| --- | --- | --- | --- | --- | --- |
+| A | 10 | 5 | 3 (B) | 15 | 25 |
+| B | 8 | 3 | 1 (A dan C) | 3 | 9 |
+| C | 2 | −3 | −1 (B dan D) | 3 | 9 |
+| D | 0 | −5 | −3 (C) | 15 | 25 |
+| Jumlah | | | | 36 | 68 |
+
+$$
+I = \frac{36}{68} \approx 0{,}53
+$$
+
+Hasil kali positif berarti saya dan tetangga sama-sama di atas atau sama-sama di bawah rata-rata. Kalau nilainya diselang-seling menjadi 10, 0, 8, 2:
+
+$$
+I = \frac{-66}{68} \approx -0{,}97
+$$
+
+Angkanya sama, yang berubah hanya letaknya.
+
+*Langkah 3, nilai p.* Acak letak nilainya berkali-kali. Pada empat kota ada 24 susunan, dan hanya 2 yang menghasilkan $I \ge 0{,}53$, jadi $p = 2/24 \approx 0{,}083$. Pada data kita, 999 pengacakan hanya menghasilkan I antara −0,061 dan 0,057, sedangkan nilai aslinya 0,154. Tidak ada hasil acak yang menyamainya:
+
+$$
+p = \frac{0+1}{999+1} = 0{,}001
+$$
+
+*Langkah 4, LISA.* Bandingkan nilai tiap wilayah dan rata-rata tetangganya dengan rata-rata nasional log-laju (0,772):
+
+| Wilayah | Nilai | Rata-rata tetangga | Kategori |
+| --- | --- | --- | --- |
+| Kota Sorong | 3,24 (tinggi) | 2,10 (tinggi) | Tinggi-tinggi |
+| Kab. Kuantan Singingi | 0,00 (rendah) | 0,03 (rendah) | Rendah-rendah |
+| Kota Palangkaraya | 2,64 (tinggi) | 0,20 (rendah) | Tinggi-rendah |
+| Kab. Halmahera Tengah | 0,00 (rendah) | 1,91 (tinggi) | Rendah-tinggi |
+| Jakarta Pusat | 3,52 (tertinggi) | 0,73 (dekat rata-rata) | Tidak signifikan |
+
+Jakarta Pusat punya nilai tertinggi, tetapi bukan klaster, karena LISA menilai wilayah **bersama tetangganya**. Kategori hanya diberikan kalau p LISA di bawah 0,05, sehingga 415 wilayah lainnya masuk "tidak signifikan".
+
+| | Moran's I | LISA |
+| --- | --- | --- |
+| Menjawab | Apakah ada pengelompokan? | Di mana? |
+| Hasil | Satu angka | Satu kategori tiap wilayah |
+
+```python
+def moran_kecil(v):
+    z = np.array(v, float) - np.mean(v)
+    tetangga = [[1], [0, 2], [1, 3], [2]]
+    return sum(z[k] * z[tetangga[k]].mean() for k in range(4)) / (z ** 2).sum()
+
+print("mengelompok  :", round(moran_kecil([10, 8, 2, 0]), 2))
+print("selang-seling:", round(moran_kecil([10, 0, 8, 2]), 2))
+```
+
+**Apakah Moran's I dan LISA bagian dari prosedur GWR?**
+
+Bukan. Keduanya alat pemeriksaan (diagnostik) di sekitar model. GWR tetap bisa dihitung tanpa keduanya, dan hasil Moran's I maupun LISA tidak masuk ke rumus GWR.
+
+| Tahap | Alat | Bagian rumus GWR? |
+| --- | --- | --- |
+| Melihat pola Y | Moran's I, LISA (Bab 7) | Bukan |
+| Memeriksa residual OLS | Moran's I (Bab 8) | Bukan |
+| Jarak, kernel, bandwidth AICc, regresi lokal | Bab 9 dan 10 | **Ya** |
+| Memeriksa residual GWR | Moran's I | Bukan |
+
+Pemeriksaan ini lazim dilakukan karena membantu menjawab apakah model spasial layak dicoba, dan apakah pola spasialnya berkurang sesudahnya.
+
+Moran's I mengukur **autokorelasi** (nilai yang berdekatan mirip), sedangkan GWR menangani **heterogenitas** (pengaruh X berbeda antarwilayah). Keduanya bisa berkaitan, tetapi tidak sama. Autokorelasi Y atau residual tidak otomatis membuktikan GWR diperlukan. Model yang langsung menangani ketergantungan antartetangga adalah SAR (*Spatial Lag*) dan SEM (*Spatial Error*). Bukti yang lebih langsung untuk heterogenitas adalah perbandingan AICc OLS dan GWR serta uji variasi koefisien (Monte Carlo).
 
 ---
 
