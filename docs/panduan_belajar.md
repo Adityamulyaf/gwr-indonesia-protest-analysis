@@ -3,7 +3,7 @@
 **Cara membaca**
 
 - Setiap bab berisi: pertanyaan yang dijawab, yang dipelajari, cara mengerjakan, alasan pilihan, dan letaknya di proyek.
-- Bab 2 sampai 11 punya bagian **Tanya jawab** di akhir, berisi pertanyaan yang muncul saat belajar.
+- Bab 1 sampai 11 punya bagian **Tanya jawab** di akhir, berisi pertanyaan yang muncul saat belajar.
 - Kode dapat dijalankan berurutan di satu notebook (kernel **Python (.venv gwr)**, notebook disimpan di folder `notebooks/`). Ketik ulang, jangan salin-tempel. Ubah angkanya dan lihat apa yang terjadi.
 - Tanda **[tercatat]** berarti alasannya tertulis di laporan atau dokumen proyek. Tanda **[umum]** berarti alasan metodologis umum yang saya tambahkan, bukan catatan keputusan kelompok. Saat ditanya dosen, pahami dulu dan sepakati dengan kelompok.
 
@@ -95,6 +95,26 @@ Satu fungsi, hanya bobotnya yang berubah. **GWR adalah fungsi ini yang diulang 5
 **Kenapa OLS dan GWR, bukan Random Forest?** Tujuannya memahami hubungan, bukan hanya menebak. Keduanya juga pasangan yang adil: bentuknya sama, yang berbeda hanya boleh-tidaknya koefisien berubah menurut lokasi. [umum]
 
 **Kenapa periode itu?** Dimulai 20 Oktober 2024, hari pelantikan Presiden Prabowo. [tercatat]
+
+### Tanya jawab
+
+**Apakah proyek ini memprediksi jumlah demo suatu kabupaten?**
+
+Bukan itu tujuan utamanya. Tujuannya memahami faktor apa yang berkaitan dengan laju protes, dan apakah kaitannya berbeda antarwilayah. Model tetap menghasilkan tebakan $\hat y_i$, tetapi tebakan itu dipakai untuk menilai model (residual, RMSE, R²).
+
+Tebakan dalam sampel untuk Surakarta, diubah kembali dari skala log:
+
+$$
+\widehat{\text{laju}} = e^{\hat y}-1, \qquad \widehat{\text{jumlah}} \approx \widehat{\text{laju}} \times \frac{P}{100.000}
+$$
+
+| | $y$ | Laju | Perkiraan jumlah protes |
+| --- | --- | --- | --- |
+| Asli | 1,887 | 5,60 | 33 |
+| GWR | 1,198 | 2,31 | sekitar 14 |
+| OLS | 0,899 | 1,46 | sekitar 9 |
+
+Pengubahan balik ini kasar dan bisa bias, karena rata-rata di skala log tidak sama dengan rata-rata di skala asli. Model ini juga tidak meramalkan **masa depan**: datanya satu potong waktu, tanpa urutan waktu.
 
 ---
 
@@ -1304,6 +1324,18 @@ Tebakan Surakarta memakai koefisien lokalnya: $\hat y = \mathbf x^\top\hat{\bold
 
 Positif berarti X dan protes cenderung naik bersama, bukan berarti protes di wilayah itu tinggi. Satu wilayah bisa punya koefisien positif untuk satu X dan negatif untuk X lain.
 
+**Jadi output GWR adalah parameter tiap kabupaten/kota?**
+
+Ya. Setiap kabupaten/kota mendapat 8 parameter (koefisien) sendiri, jadi ada $514 \times 8 = 4.112$ angka. OLS hanya punya 8.
+
+| Istilah | Artinya | Di GWR kita |
+| --- | --- | --- |
+| Parameter | Dihitung model dari data | $\hat{\boldsymbol\beta}_i$: 8 angka tiap wilayah |
+| Hyperparameter | Dipilih sebelum koefisien dihitung | N = 300 (dari AICc), kernel bisquare |
+| Parameter efektif | Kerumitan sebenarnya, $\mathrm{tr}(\mathbf S)$ | 29,06, bukan 4.112, karena wilayah berdekatan berbagi data |
+
+Parameter wilayah $i$ dihitung dari wilayah itu dan tetangganya dengan bobot jarak, bukan dari satu baris data wilayah itu saja. Satu baris tidak cukup untuk menghitung 8 parameter.
+
 **Bagaimana membaca rumus OLS dan GWR di slide 7?**
 
 $$
@@ -1367,6 +1399,26 @@ Uji cepat (**tidak ada di laporan**), semuanya adaptif dan bandwidth dipilih den
 | Exponential | 58 | 49,91 | 0,515 | 877,1 | 98 / 9 |
 
 N antarkernel tidak bisa dibandingkan langsung. Bisquare **bukan** yang AICc-nya terendah, tetapi selisihnya kecil (1,1 dan 3,9) dibanding selisih GWR dan OLS (66,4). Kesimpulan bahwa GWR lebih cocok daripada OLS dan kepadatan berbalik arah tetap sama, tetapi jumlah wilayah signifikannya berubah.
+
+**Perbandingan koefisien OLS dan GWR untuk 514 wilayah**
+
+Analisis tambahan dari masukan, belum ada di laporan (`scripts/compare_coefficients.py`). Untuk tiap wilayah dan X, koefisien GWR dibandingkan dengan satu koefisien OLS. "Di luar interval" berarti nilai OLS tidak masuk interval koefisien GWR (koefisien ± 2,472 × galat baku, alpha terkoreksi).
+
+| X | OLS | GWR minimum sampai maksimum | GWR di atas / di bawah OLS | Di luar interval: GWR lebih tinggi / lebih rendah | Letak |
+| --- | --- | --- | --- | --- | --- |
+| Kepadatan | 0,002 | −0,180 sampai 0,336 | 351 / 163 | 141 / 31 | Lebih tinggi: Sulawesi, Kalimantan, Bali-NT, Jawa. Lebih rendah: Papua, Maluku |
+| Ibu kota | 0,319 | 0,176 sampai 0,423 | 86 / 428 | 0 / 117 | Sumatra |
+| Miskin | 0,154 | −0,100 sampai 0,172 | 84 / 430 | 0 / 139 | Sulawesi, Papua, Bali-NT, Maluku |
+| TPT | 0,055 | −0,041 sampai 0,202 | 251 / 263 | 0 / 0 | Tidak ada |
+| RLS | 0,185 | −0,038 sampai 0,277 | 271 / 243 | 0 / 54 | Papua, Maluku |
+| Pengeluaran | −0,002 | −0,199 sampai 0,159 | 258 / 256 | 0 / 0 | Tidak ada |
+| Pemuda | 0,038 | −0,028 sampai 0,240 | 375 / 139 | 132 / 0 | Sulawesi, Kalimantan, Maluku |
+
+Sebanyak 358 wilayah punya minimal satu koefisien yang berbeda dari OLS, dan 156 wilayah tidak punya. Untuk tebakan, GWR lebih dekat ke nilai asli di 310 wilayah dalam sampel, dan di 283 sampai 293 wilayah di luar sampel.
+
+![Sebaran koefisien](../results/figures/11_ols_vs_gwr_distribution.png)
+
+Batasannya: OLS diperlakukan sebagai angka tetap, sehingga ini deskriptif dan bukan uji formal. Berbeda dari OLS juga tidak sama dengan signifikan (berbeda dari nol). Contohnya kemiskinan: 139 wilayah berbeda dari OLS, tetapi tidak satu pun berbeda dari nol.
 
 ---
 
@@ -1562,6 +1614,45 @@ R^2_{\mathrm{OOF}}: \quad 1-\frac{220{,}06}{274{,}24}=0{,}198, \qquad 1-\frac{20
 $$
 
 RMSE mengukur besar kesalahan dengan hukuman lebih berat untuk kesalahan besar, MAE mengukur rata-rata kesalahan tanpa hukuman itu, dan R² OOF mengukur porsi variasi yang dijelaskan pada data yang tidak dilatih.
+
+**Galat per kota: OLS dibanding GWR**
+
+Galat satu wilayah adalah $|y_i-\hat y_i|$ pada skala log-laju. Contoh dalam sampel:
+
+| Kota | Asli | Tebakan OLS | Tebakan GWR | Galat OLS | Galat GWR | Lebih dekat |
+| --- | --- | --- | --- | --- | --- | --- |
+| Surakarta | 1,887 | 0,899 | 1,198 | 0,988 | 0,690 | GWR |
+| Medan | 1,562 | 2,266 | 1,840 | 0,703 | 0,278 | GWR |
+| Kota Sorong | 3,238 | 2,449 | 2,848 | 0,789 | 0,389 | GWR |
+| Jakarta Pusat | 3,521 | 2,122 | 2,066 | 1,399 | 1,455 | OLS |
+| Makassar | 2,279 | 2,284 | 2,677 | 0,005 | 0,398 | OLS |
+| Merauke | 1,928 | 1,910 | 2,715 | 0,018 | 0,787 | OLS |
+
+Rata-rata galat per kawasan (MAE), dan berapa wilayah yang GWR-nya lebih dekat:
+
+| Kawasan | n | Dalam sampel OLS / GWR | GWR lebih dekat | Luar sampel OLS / GWR | GWR lebih dekat |
+| --- | --- | --- | --- | --- | --- |
+| Sumatra | 154 | 0,446 / 0,372 | 100 | 0,483 / 0,418 | 99 |
+| Jawa | 119 | 0,319 / 0,320 | 57 | 0,342 / 0,344 | 58 |
+| Bali-Nusa Tenggara | 41 | 0,432 / 0,409 | 24 | 0,425 / 0,452 | 21 |
+| Kalimantan | 56 | 0,369 / 0,301 | 38 | 0,408 / 0,345 | 36 |
+| Sulawesi | 81 | 0,526 / 0,495 | 46 | 0,535 / 0,523 | 39 |
+| Maluku | 21 | 0,896 / 0,783 | 12 | 0,967 / 0,854 | 15 |
+| Papua | 42 | 0,774 / 0,674 | 33 | 0,965 / 1,053 | 15 |
+| Semua | 514 | 0,465 / 0,416 | 310 | 0,505 / 0,482 | 283 |
+
+Luar sampel adalah rancangan bujur + buffer 100 km. GWR paling membantu di Sumatra dan Kalimantan, hampir sama di Jawa, dan kalah di Papua dan Bali-Nusa Tenggara di luar sampel. Galat terbesar kedua model ada di Maluku dan Papua. Semua wilayah ada di `results/tables/11_ols_vs_gwr_errors.csv`. Analisis tambahan, belum ada di laporan.
+
+**Kenapa tabel koefisien (slide 23) tidak punya nilai Y asli?**
+
+Karena isinya koefisien, bukan tebakan. Y asli adalah laju protes yang teramati, sedangkan koefisien "asli" tidak pernah teramati. OLS dan GWR sama-sama memperkirakannya. Yang punya nilai asli untuk dibandingkan adalah **tebakan**.
+
+| Yang dibandingkan | Punya nilai asli? | Cara menilai |
+| --- | --- | --- |
+| Koefisien (slide 23) | Tidak | OLS terhadap GWR |
+| Tebakan y (slide 13) | Ya | Galat terhadap y asli |
+
+Rata-rata y asli dan tebakan per kawasan ada di `results/tables/11_ols_vs_gwr_errors.csv` (bisa dihitung per kawasan).
 
 ---
 

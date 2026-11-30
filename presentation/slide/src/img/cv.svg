@@ -6,7 +6,7 @@
   <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
    <cc:Work>
     <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
-    <dc:date>2026-11-30T09:09:20.465959</dc:date>
+    <dc:date>2026-11-30T15:31:52.513147</dc:date>
     <dc:format>image/svg+xml</dc:format>
     <dc:creator>
      <cc:Agent>
@@ -43,7 +43,7 @@ L 407.696569 55.798909
 L 407.696569 93.256182 
 L 137.65625 93.256182 
 z
-" clip-path="url(#p58ca203a4e)" style="fill: #e3e8eb"/>
+" clip-path="url(#p041af70c7b)" style="fill: #e3e8eb"/>
    </g>
    <g id="patch_4">
     <path d="M 137.65625 97.66292 
@@ -51,7 +51,7 @@ L 405.761239 97.66292
 L 405.761239 135.120193 
 L 137.65625 135.120193 
 z
-" clip-path="url(#p58ca203a4e)" style="fill: #29a9dc"/>
+" clip-path="url(#p041af70c7b)" style="fill: #29a9dc"/>
    </g>
    <g id="patch_5">
     <path d="M 137.65625 165.967358 
@@ -59,7 +59,7 @@ L 394.355144 165.967358
 L 394.355144 203.424631 
 L 137.65625 203.424631 
 z
-" clip-path="url(#p58ca203a4e)" style="fill: #e3e8eb"/>
+" clip-path="url(#p041af70c7b)" style="fill: #e3e8eb"/>
    </g>
    <g id="patch_6">
     <path d="M 137.65625 207.831369 
@@ -67,7 +67,7 @@ L 388.878572 207.831369
 L 388.878572 245.288642 
 L 137.65625 245.288642 
 z
-" clip-path="url(#p58ca203a4e)" style="fill: #29a9dc"/>
+" clip-path="url(#p041af70c7b)" style="fill: #29a9dc"/>
    </g>
    <g id="patch_7">
     <path d="M 137.65625 276.135807 
@@ -75,7 +75,7 @@ L 407.078911 276.135807
 L 407.078911 313.59308 
 L 137.65625 313.59308 
 z
-" clip-path="url(#p58ca203a4e)" style="fill: #e3e8eb"/>
+" clip-path="url(#p041af70c7b)" style="fill: #e3e8eb"/>
    </g>
    <g id="patch_8">
     <path d="M 137.65625 317.999818 
@@ -83,7 +83,7 @@ L 398.349336 317.999818
 L 398.349336 355.457091 
 L 137.65625 355.457091 
 z
-" clip-path="url(#p58ca203a4e)" style="fill: #29a9dc"/>
+" clip-path="url(#p041af70c7b)" style="fill: #29a9dc"/>
    </g>
    <g id="matplotlib.axis_1"/>
    <g id="matplotlib.axis_2">
@@ -1318,7 +1318,7 @@ z
   </g>
  </g>
  <defs>
-  <clipPath id="p58ca203a4e">
+  <clipPath id="p041af70c7b">
    <rect x="137.65625" y="40.816" width="391.18375" height="329.624"/>
   </clipPath>
  </defs>

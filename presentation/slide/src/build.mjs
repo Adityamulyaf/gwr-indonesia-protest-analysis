@@ -2,7 +2,7 @@
 // node build.mjs <folder node_modules> <keluaran.html>, lalu cetak ke PDF dengan Chrome headless.
 import { createRequire } from "node:module";
 import { pathToFileURL, fileURLToPath } from "node:url";
-import { writeFileSync } from "node:fs";
+import { readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 
 const [mods, out] = process.argv.slice(2);
@@ -99,24 +99,32 @@ add("Dalam sampel, GWR lebih cocok", `
 <p class="note">Autokorelasi residual berkurang lebih dari separuh, tetapi <b>masih signifikan</b> (p = 0,001).</p>`);
 
 // 13
+const ya = JSON.parse(readFileSync(path.join(here, "img", "y_asli.json"), "utf-8"));
+add("Rata-rata tebakan GWR lebih dekat ke Y asli", `
+<div class="two"><figure><img src="${img("y_asli.svg")}"></figure>
+<div><table class="ya"><thead><tr><th>Kawasan</th><th class="r">Y asli</th><th class="r">OLS</th><th class="r">GWR</th><th class="r">Galat OLS</th><th class="r">Galat GWR</th></tr></thead><tbody>
+${ya.map((b) => `<tr><td>${b.k}</td>${b.v.map((x, i) => `<td class="r${i === 0 ? " ols" : i === 2 ? " tebal" : ""}">${x}</td>`).join("")}</tr>`).join("")}</tbody></table>
+<p class="cap">Y asli, OLS, dan GWR: rata-rata log-laju. Galat: rata-rata |asli − tebakan| tiap wilayah. Dalam sampel.</p></div></div>`);
+
+// 14
 add("Koefisien global menyembunyikan pola lokal", `
 <div class="two maps"><figure><figcaption>Koefisien OLS <b>0,002</b>, tidak signifikan</figcaption><img src="${img("gwr_kepadatan.png")}"></figure><figure><figcaption>Koefisien OLS <b>0,038</b>, tidak signifikan</figcaption><img src="${img("gwr_pemuda.png")}"></figure></div>
 <table class="tight"><thead><tr><th>Wilayah signifikan di GWR</th><th class="r">Ibu kota</th><th class="r">RLS</th><th class="r">Pemuda</th><th class="r">Kepadatan</th><th class="r">TPT</th><th class="r">Miskin</th><th class="r">Pengeluaran</th></tr></thead><tbody><tr><td>Positif</td><td class="r">514</td><td class="r">306</td><td class="r">213</td><td class="r">145</td><td class="r">127</td><td class="r">0</td><td class="r">0</td></tr><tr><td>Negatif</td><td class="r">0</td><td class="r">0</td><td class="r">0</td><td class="r">27</td><td class="r">0</td><td class="r">0</td><td class="r">0</td></tr></tbody></table>
 <p class="cap">Merah positif, biru negatif, abu-abu tidak signifikan. Efek negatif kepadatan (Papua 23, Maluku 4) tidak muncul jika hanya memakai Protests.</p>`);
 
-// 14
+// 15
 add("Di luar sampel, keunggulan GWR kecil", `
 <div class="two"><figure><img src="${img("cv.svg")}"></figure>
 <div><div class="stats col"><p><b>0,71% - 3,24%</b> penurunan RMSE gabungan</p><p><b>10 dari 15</b> fold dimenangkan GWR</p></div>
-<ul><li>Lima blok geografis, tiga rancangan</li><li>Standardisasi dan bandwidth hanya dari data latih</li><li>GWR kalah di blok paling timur: RMSE 1,014 berbanding 0,940 (pita bujur)</li></ul></div></div>`);
+<ul><li>Lima blok geografis, tiga rancangan</li><li>Standardisasi dan bandwidth hanya dari data latih</li><li>Galat GWR lebih kecil di Sumatra, Kalimantan, dan Maluku; lebih besar di Papua dan Bali-NT (buffer 100 km)</li></ul></div></div>`);
 
-// 15
+// 16
 add("Apakah hasil bergantung pada pilihan kami?", `
 <div class="two"><table><thead><tr><th>Definisi Y</th><th class="r">AICc OLS</th><th class="r">AICc GWR</th></tr></thead><tbody><tr><td>conservative</td><td class="r">1.011,9</td><td class="r"><b>956,3</b></td></tr><tr><td>ambiguity_resolved</td><td class="r">953,3</td><td class="r"><b>883,3</b></td></tr><tr class="hl"><td>enhanced (utama)</td><td class="r">947,3</td><td class="r"><b>880,9</b></td></tr><tr><td>permissive</td><td class="r">950,9</td><td class="r"><b>875,0</b></td></tr><tr><td>Protests saja</td><td class="r">931,1</td><td class="r"><b>870,1</b></td></tr></tbody></table>
 <div><ul><li><b>Negative Binomial:</b> arah ibu kota, RLS, dan kemiskinan sama</li><li><b>KNN k = 6:</b> Moran residual 0,208 (OLS) dan 0,095 (GWR)</li></ul>
 <div class="panel"><p><b>Keterbatasan</b></p><ul><li>Asosiasi, bukan sebab-akibat</li><li>ACLED bergantung pada liputan media</li><li>Laju tidak stabil di penduduk kecil</li><li>Bergantung pada unit wilayah (MAUP)</li></ul></div></div></div>`);
 
-// 16
+// 17
 add("Kesimpulan", `<ol><li>Laju protes mengelompok secara spasial, dan OLS menyisakan pola itu di residual.</li><li>GWR lebih cocok dalam sampel: AICc turun <b>66,4</b>.</li><li>Di luar sampel, RMSE hanya turun <b>0,71%</b> sampai <b>3,24%</b>.</li><li>GWR lebih tepat untuk <b>memahami perbedaan antarwilayah</b> daripada memprediksi.</li></ol>
 <p class="note">Lanjutan: Multiscale GWR, model hitungan lokal, data mahasiswa dan akses internet.</p>`, "solid");
 
@@ -127,6 +135,15 @@ add("Cadangan: Haversine dan Moran's I", `<div class="stack"><div class="panel">
 add("Cadangan: asumsi OLS dan metrik validasi", `<table><thead><tr><th>Pemeriksaan</th><th>Hasil</th><th>Tindakan</th></tr></thead><tbody><tr><td>Breusch-Pagan</td><td>p &lt; 0,001, heteroskedastis</td><td>Galat baku robust HC3</td></tr><tr><td>Jarque-Bera</td><td>p &lt; 0,001, tidak normal</td><td>Dicatat</td></tr><tr><td>Bilangan kondisi</td><td>4,33</td><td>Kolinearitas rendah</td></tr></tbody></table>
 <div class="panel">${D(R`\mathrm{RMSE}=\sqrt{\tfrac1n\sum_i(y_i-\hat y_i^{\,\mathrm{OOF}})^2},\qquad R^2_{\mathrm{OOF}}=1-\frac{\sum_i(y_i-\hat y_i^{\,\mathrm{OOF}})^2}{\sum_i(y_i-\bar y)^2}`)}</div>
 <p class="note">MAE OLS / GWR: bujur 0,505 / 0,487; lintang 0,485 / 0,473; buffer 0,505 / 0,482.</p>`);
+add("Cadangan: bagaimana jika lokasi dimasukkan ke OLS?", `<table class="big"><thead><tr><th>Model</th><th class="r">Parameter</th><th class="r">R²</th><th class="r">AICc</th><th class="r">Moran's I residual</th></tr></thead><tbody>
+<tr><td>OLS</td><td class="r">8</td><td class="r">0,331</td><td class="r">947,3</td><td class="r">0,183</td></tr><tr><td>OLS + bujur dan lintang</td><td class="r">10</td><td class="r">0,397</td><td class="r">898,1</td><td class="r">0,146</td></tr><tr class="hl"><td>GWR</td><td class="r">29,06 (efektif)</td><td class="r">0,462</td><td class="r">880,9</td><td class="r">0,079</td></tr><tr><td>OLS + pulau</td><td class="r">14</td><td class="r">0,433</td><td class="r">875,2</td><td class="r">0,114</td></tr><tr><td>OLS + provinsi</td><td class="r">45</td><td class="r">0,562</td><td class="r">813,1</td><td class="r">−0,037</td></tr></tbody></table>
+<p class="note">Pulau dan provinsi hanya membedakan <b>tingkat dasar</b>. GWR juga membedakan <b>pengaruh X</b>. Uji tambahan dalam sampel, belum divalidasi silang.</p>`);
+const kw = JSON.parse(readFileSync(path.join(here, "img", "kawasan.json"), "utf-8"));
+add("Cadangan: koefisien OLS dan GWR per kawasan", `
+<table class="kw"><thead><tr><th>Koefisien</th><th class="r">OLS</th>${kw.kolom.map((k) => `<th class="r">${k}</th>`).join("")}</tr></thead><tbody>
+${kw.baris.map((b) => `<tr><td>${b.nama}</td><td class="r ols">${b.ols}</td>${b.sel.map((s) => `<td class="r ${s.c}">${s.v}</td>`).join("")}</tr>`).join("")}</tbody></table>
+<p class="kunci"><span class="naik">GWR lebih tinggi dari OLS</span><span class="turun">GWR lebih rendah dari OLS</span><span class="sama">Belum jelas berbeda</span></p>
+<p class="cap">Sel: median koefisien GWR. Berwarna jika lebih dari separuh wilayah di kawasan itu berbeda dari OLS (nilai OLS di luar interval GWR, alpha terkoreksi). Deskriptif, X terstandar.</p>`);
 
 const fs = [400, 600, 700, 800].map((w) => `@font-face{font-family:Montserrat;font-weight:${w};src:url("${url(path.join(mods, `node_modules/@fontsource/montserrat/files/montserrat-latin-${w}-normal.woff2`))}")}`).join("");
 const css = `${fs}
@@ -154,7 +171,7 @@ ul,ol{padding-left:28px}li{margin:7px 0}li::marker{color:#0f6f99;font-weight:800
 table{border-collapse:collapse;width:100%;font-size:23px}thead tr{background:#0f6f99}th{color:#fff;text-align:left;padding:9px 14px;font-weight:700}td{padding:8px 14px;border-bottom:2px solid #d5e4eb}.r{text-align:right;font-variant-numeric:tabular-nums}tr.hl{background:#fedc1c}
 table.big{font-size:23px}table.big td{padding:13px 14px}table.huge{font-size:36px}table.huge td{padding:15px 18px}table.tight{font-size:19px}table.tight td,table.tight th{padding:5px 10px}
 .note{border:0;background:#eaf6fb;padding:12px 20px}.cap{font-size:18px;color:#3d5662;margin-top:8px}
-.two>div>ul+.panel{margin-top:16px}.two.maps{gap:20px}.maps figcaption{text-align:left;margin-bottom:4px}
+.two>div>ul+.panel{margin-top:16px}table.ya{font-size:20px}table.ya th,table.ya td{padding:8px 9px}table.ya th{font-size:16px;line-height:1.15}.tebak,td.tebal{font-weight:800}table.kw{font-size:23px}table.kw th,table.kw td{padding:8px 12px}table.kw th{font-size:19px}td.ols{background:#eaf6fb;font-weight:800}.naik{background:#29a9dc}.turun{background:#fedc1c}td.naik,td.turun{font-weight:700}.kunci{display:flex;gap:14px;font-size:20px;font-weight:600}.kunci span{padding:5px 16px}.kunci .sama{border:2px solid #d5e4eb}.two.maps{gap:20px}.maps figcaption{text-align:left;margin-bottom:4px}
 .stack{display:flex;flex-direction:column;gap:18px}.wide{text-align:center}
 .title{justify-content:center}.title .bar{width:54px}.title .bar::before{width:54px}.cover{padding:0 40px 0 24px}.mk{font-weight:700;font-size:24px;color:#3d5662}
 h1{font-size:56px;line-height:1.12;font-weight:800;color:#0f6f99;margin:14px 0 20px}.sub{display:inline-block;background:#fedc1c;padding:8px 16px;font-size:26px;font-weight:700}

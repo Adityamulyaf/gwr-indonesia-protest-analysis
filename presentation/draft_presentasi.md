@@ -1,6 +1,6 @@
 # Draf Presentasi dan Speaker Notes
 
-Pendamping `slide/slide_presentasi.pdf` (16 slide utama, 1 pembatas, 3 cadangan). Nomor di sini sama dengan nomor slide di PDF.
+Pendamping `slide/slide_presentasi.pdf` (17 slide utama, 1 pembatas, 5 cadangan). Nomor di sini sama dengan nomor slide di PDF.
 
 Setiap slide berisi:
 
@@ -14,10 +14,10 @@ Setiap slide berisi:
 | 1 | 1-4 | Masalah, pola di peta, data | 2 sampai 2,5 |
 | 2 | 5-7 | Variabel, OLS, GWR | 1,5 sampai 2 |
 | 3 | 8-10 | Bobot, contoh hitung, bandwidth | 1,5 sampai 2 |
-| 4 | 11-13 | AICc, hasil, koefisien lokal | 1,5 sampai 2 |
-| 5 | 14-16 | Validasi, ketahanan, kesimpulan | 1,5 sampai 2 |
+| 4 | 11-13 | AICc, hasil, tebakan per kawasan | 1,5 sampai 2 |
+| 5 | 14-17 | Peta, validasi, ketahanan, kesimpulan | 2 sampai 2,5 |
 
-Pembagian penyaji ini usulan, dan diubah dari draf sebelumnya supaya lebih merata. Naskahnya sekitar 930 kata, kira-kira 8 sampai 10,5 menit termasuk jeda dan menunjuk slide. Latih sekali dengan stopwatch. Kalau waktunya lebih panjang, tambah penjelasan di slide 7, 9, dan 13.
+Pembagian penyaji ini usulan, dan diubah dari draf sebelumnya supaya lebih merata. Naskahnya sekitar 1.040 kata, kira-kira 8,5 sampai 11 menit termasuk jeda dan menunjuk slide. Latih sekali dengan stopwatch. Kalau waktunya lebih panjang, tambah penjelasan di slide 7, 9, 13, dan 14.
 
 **Benang merah:** OLS memakai satu set koefisien untuk seluruh Indonesia, GWR memakai satu set untuk tiap wilayah. Apakah fleksibilitas tambahan itu sepadan?
 
@@ -227,13 +227,35 @@ Pembagian penyaji ini usulan, dan diubah dari draf sebelumnya supaya lebih merat
 
 ---
 
-## Slide 13. Koefisien global menyembunyikan pola lokal
+## Slide 13. Rata-rata tebakan GWR lebih dekat ke Y asli
+
+**Di slide:** grafik dan tabel Y asli, tebakan OLS, tebakan GWR, dan galat di tujuh kawasan.
+
+**Speaker notes**
+
+> Sekarang kita bandingkan tebakan kedua model dengan data aslinya. Garis hitam adalah Y asli. Titik abu-abu tebakan OLS, titik biru tebakan GWR. Makin dekat ke garis hitam, makin baik.
+>
+> Rata-rata tebakan GWR lebih dekat di semua kawasan. OLS menebak terlalu rendah di Maluku dan Papua, dan terlalu tinggi di Sumatra dan Kalimantan.
+>
+> Kalau dilihat dari galat tiap wilayah, GWR lebih kecil di enam kawasan, dan hampir sama di Jawa. Ini pada data latih. Untuk wilayah baru, hasilnya ada di slide validasi.
+
+**Tunjuk:** baris Maluku dan Papua, yang jarak titik abu-abunya paling jauh dari garis hitam.
+
+**Hati-hati:** rata-rata tebakan bisa saling menutupi antara yang terlalu tinggi dan terlalu rendah, jadi lihat juga galatnya. Ini dalam sampel. Di luar sampel, galat GWR lebih besar di Papua dan Bali-Nusa Tenggara (slide 15). Analisis ini belum ada di laporan.
+
+**Transisi ke Penyaji 5:** "Kenapa tebakannya berbeda? Karena koefisiennya berbeda."
+
+---
+
+## Slide 14. Koefisien global menyembunyikan pola lokal
 
 **Di slide:** dua panel dari `results/figures/08_gwr_coefficients.png`, tabel jumlah wilayah signifikan.
 
 **Speaker notes**
 
-> Ini temuan utama kami. Merah berarti positif, biru negatif, abu-abu tidak signifikan.
+> Ini temuan utama kami. Dari 514 wilayah, 358 punya minimal satu koefisien yang berbeda dari OLS. Di Jawa hanya 9 dari 119.
+>
+> Merah berarti positif, biru negatif, abu-abu tidak signifikan.
 >
 > Lihat kepadatan penduduk di kiri. Di OLS hanya 0,002, seolah tidak berpengaruh. Di GWR, hubungannya positif di 145 wilayah dan negatif di 27 wilayah, yaitu di Papua dan Maluku. Mirip gambar dua garis tadi.
 >
@@ -245,11 +267,9 @@ Pembagian penyaji ini usulan, dan diubah dari draf sebelumnya supaya lebih merat
 
 **Hati-hati:** efek negatif kepadatan tidak muncul kalau hanya memakai *Protests*. Skala warna kedua panel berbeda, jadi kepekatannya tidak bisa dibandingkan. Semua ini asosiasi, bukan sebab-akibat.
 
-**Transisi ke Penyaji 5:** "Dalam sampel GWR unggul. Bagaimana di wilayah yang belum pernah dilihat model?"
-
 ---
 
-## Slide 14. Di luar sampel, keunggulan GWR kecil
+## Slide 15. Di luar sampel, keunggulan GWR kecil
 
 **Di slide:** grafik RMSE, 0,71% sampai 3,24%, 10 dari 15 fold.
 
@@ -259,15 +279,15 @@ Pembagian penyaji ini usulan, dan diubah dari draf sebelumnya supaya lebih merat
 >
 > Kami membagi Indonesia menjadi lima blok. Satu blok disembunyikan, model dilatih di empat blok lain, lalu menebak blok yang disembunyikan. Kami memakai blok supaya tetangga dekat tidak menjadi contekan.
 >
-> Hasilnya GWR lebih baik, tetapi kesalahannya hanya turun 0,71 sampai 3,24 persen. Menang di 10 dari 15 percobaan, dan kalah di blok paling timur. Jadi keunggulannya ada, tetapi kecil.
+> Hasilnya GWR lebih baik, tetapi kesalahannya hanya turun 0,71 sampai 3,24 persen. Menang di 10 dari 15 percobaan. GWR lebih baik di Sumatra dan Kalimantan, hampir sama di Jawa, dan kalah di Papua dan Bali-Nusa Tenggara. Jadi keunggulannya ada, tetapi kecil.
 
 **Tunjuk:** pasangan batang yang hampir sama panjang.
 
-**Hati-hati:** kami tidak menjalankan k-fold acak, jadi jangan sebut seberapa besar selisihnya. RMSE dihitung pada skala log-laju, bukan jumlah kejadian.
+**Hati-hati:** galat per kawasan adalah MAE rancangan bujur + buffer 100 km. Kami tidak menjalankan k-fold acak, jadi jangan sebut seberapa besar selisihnya. RMSE dihitung pada skala log-laju, bukan jumlah kejadian.
 
 ---
 
-## Slide 15. Apakah hasil bergantung pada pilihan kami?
+## Slide 16. Apakah hasil bergantung pada pilihan kami?
 
 **Di slide:** tabel AICc lima definisi Y, uji lain, keterbatasan.
 
@@ -281,11 +301,11 @@ Pembagian penyaji ini usulan, dan diubah dari draf sebelumnya supaya lebih merat
 
 **Tunjuk:** dua kolom AICc, lalu kotak Keterbatasan.
 
-**Hati-hati:** AICc hanya dibandingkan dalam satu baris (OLS dan GWR), jangan antarbaris, karena Y-nya berbeda. "Semua hasil sama" juga tidak tepat, karena arah kepadatan berubah (lihat slide 13).
+**Hati-hati:** AICc hanya dibandingkan dalam satu baris (OLS dan GWR), jangan antarbaris, karena Y-nya berbeda. "Semua hasil sama" juga tidak tepat, karena arah kepadatan berubah (lihat slide 14).
 
 ---
 
-## Slide 16. Kesimpulan
+## Slide 17. Kesimpulan
 
 **Di slide:** empat kesimpulan dan saran lanjutan.
 
@@ -303,17 +323,17 @@ Pembagian penyaji ini usulan, dan diubah dari draf sebelumnya supaya lebih merat
 
 # Slide cadangan
 
-## Slide 17. Pembatas
+## Slide 18. Pembatas
 
 Tidak perlu ditampilkan kecuali ada pertanyaan.
 
-## Slide 18. Turunan GWR
+## Slide 19. Turunan GWR
 
 **Dipakai saat ditanya:** "Dari mana rumus GWR?"
 
 > Caranya sama dengan OLS: cari koefisien dengan kesalahan paling kecil. Bedanya, kesalahan dikalikan bobot dulu. Turunannya dibuat nol, lalu diselesaikan. Hasilnya rumus di kotak kuning.
 
-## Slide 19. Haversine dan Moran's I
+## Slide 20. Haversine dan Moran's I
 
 **Dipakai saat ditanya:** "Bagaimana menghitung jarak atau Moran's I?"
 
@@ -321,11 +341,25 @@ Tidak perlu ditampilkan kecuali ada pertanyaan.
 >
 > Tetangganya 8 wilayah terdekat. Cara yang memakai batas bersentuhan tidak kami pakai, karena 52 wilayah kepulauan jadi tidak punya tetangga.
 
-## Slide 20. Asumsi OLS dan metrik validasi
+## Slide 21. Asumsi OLS dan metrik validasi
 
 **Dipakai saat ditanya:** "Apakah asumsi OLS terpenuhi?"
 
 > Tidak semua asumsi OLS terpenuhi. Kesalahannya tidak normal dan sebarannya tidak konstan. Untuk sebaran yang tidak konstan, kami memakai galat baku HC3. Tetapi HC3 tidak memperbaiki kesalahan yang mengelompok menurut lokasi.
+
+## Slide 22. OLS dengan variabel lokasi
+
+**Dipakai saat ditanya:** "Kalau lokasinya dimasukkan ke OLS, apakah GWR masih perlu?"
+
+> OLS yang diberi pulau atau provinsi memang punya AICc lebih rendah daripada GWR. Jadi kami tidak mengatakan GWR model terbaik. Tetapi pulau dan provinsi hanya membedakan tingkat dasar, sedangkan GWR menunjukkan pengaruh X yang berbeda antarwilayah, dan itu tujuan kami. Uji ini masih dalam sampel dan belum divalidasi silang.
+
+## Slide 23. Koefisien OLS dan GWR per kawasan
+
+**Dipakai saat ditanya:** "Koefisien OLS dan GWR dibandingkan per wilayah bagaimana?"
+
+> Kolom OLS hanya punya satu angka untuk seluruh Indonesia. Kolom lainnya adalah GWR, berbeda tiap kawasan. Biru berarti jelas lebih tinggi dari OLS, kuning jelas lebih rendah. Putih berarti satu angka OLS masih masuk akal untuk kawasan itu. Di Jawa semuanya putih, jadi OLS cukup mewakili Jawa, tetapi kurang mewakili Indonesia timur.
+
+**Hati-hati:** angka GWR adalah median kawasan, bukan nilai satu kota. Warna berarti berbeda dari OLS, bukan signifikan. Contohnya kemiskinan berwarna kuning di empat kawasan, tetapi tidak signifikan di wilayah mana pun. Putih bukan berarti angkanya sama, tetapi bedanya belum jelas di sebagian besar wilayah kawasan itu. Ini deskriptif dan belum ada di laporan.
 
 ---
 
@@ -344,4 +378,4 @@ Tidak perlu ditampilkan kecuali ada pertanyaan.
 | Selain Moran's I dan LISA? | Ada Geary's C dan Getis-Ord Gi*. Moran dan Local Moran dipilih karena berpasangan dan cocok untuk data kontinu. |
 | Batas wilayah dari mana? | BIG edisi 7 September 2023, dicocokkan ke kode BPS 2025 semester I. |
 
-**Sumber angka:** `results/tables/05` sampai `10` dan laporan. Contoh hitung Surakarta (slide 9), hasil AICc per N selain N terpilih (slide 10), dan rincian suku AICc (slide 11) dihitung dari model yang sama, tetapi **belum ada di laporan**.
+**Sumber angka:** `results/tables/05` sampai `10` dan laporan. Contoh hitung Surakarta (slide 9), hasil AICc per N selain N terpilih (slide 10), rincian suku AICc (slide 11), tebakan dan galat per kawasan (slide 13 dan 15), serta perbandingan koefisien dan OLS + lokasi (slide 14, 22, dan 23, `results/tables/11_*.csv`) dihitung dari model yang sama, tetapi **belum ada di laporan**.

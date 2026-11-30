@@ -11,6 +11,7 @@ import matplotlib.image
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
+from matplotlib.lines import Line2D
 from matplotlib import font_manager
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -120,6 +121,54 @@ ax.set_title("RMSE gabungan (makin kecil makin baik)", loc="left", fontsize=17)
 fig.tight_layout()
 fig.savefig(OUT / "cv.svg")
 plt.close(fig)
+
+# Tabel koefisien per kawasan untuk slide 13: median GWR, ditandai jika lebih dari separuh wilayah berbeda dari OLS
+import json  # noqa: E402
+co = pd.read_csv(T / "11_ols_vs_gwr_coefficients.csv")
+kawasan = {1: "Sumatra", 2: "Sumatra", 3: "Jawa", 5: "Bali-NT", 6: "Kalimantan", 7: "Sulawesi", 8: "Maluku", 9: "Papua"}
+co["k"] = (co.bps_provinsi // 10).map(kawasan)
+urut = list(dict.fromkeys(kawasan.values()))
+label = {"ibukota_prov": "Ibu kota", "rls": "RLS", "p_muda": "Pemuda", "log_kepadatan": "Kepadatan", "tpt": "TPT",
+         "p_miskin": "Miskin", "log_pengeluaran": "Pengeluaran"}
+angka = lambda v: koma(0.0 if abs(v) < 0.005 else v, 2).replace("-", "−")
+baris = []
+for v, nama in label.items():
+    o, sel = co[v + "_ols"].iloc[0], []
+    for k in urut:
+        d = co[co.k == k]
+        m, beda = d[v + "_gwr"].median(), d[v + "_ols_di_luar_interval"].mean() > 0.5
+        sel.append({"v": angka(m), "c": ("naik" if m > o else "turun") if beda else ""})
+    baris.append({"nama": nama, "ols": angka(o), "sel": sel})
+(OUT / "kawasan.json").write_text(json.dumps({"kolom": urut, "baris": baris}, ensure_ascii=False, indent=1), encoding="utf-8")
+
+# Y asli, tebakan OLS, dan tebakan GWR per kawasan (dalam sampel)
+er = pd.read_csv(T / "11_ols_vs_gwr_errors.csv")
+er["k"] = (er.bps_provinsi // 10).map(kawasan)
+rr = er.groupby("k")[["y", "pred_ols", "pred_gwr", "galat_ols", "galat_gwr"]].mean().sort_values("y", ascending=False)
+fig, ax = plt.subplots(figsize=(8.6, 6.3))
+for i, (nama, r) in enumerate(rr.iterrows()):
+    ax.plot([r.pred_ols, r.pred_gwr], [i, i], color="#d5dee2", lw=3, zorder=1)
+    ax.plot([r.y, r.y], [i - 0.3, i + 0.3], color=INK, lw=4, zorder=2)
+    ax.plot(r.pred_ols, i, "o", ms=14, color="#9fb0b8", zorder=3)
+    ax.plot(r.pred_gwr, i, "o", ms=14, color=BLUE, zorder=4)
+ax.set_yticks(range(len(rr)), rr.index)
+ax.invert_yaxis()
+ax.set_xlim(0.45, 1.45)
+ax.set_xticks([0.6, 0.8, 1.0, 1.2, 1.4], ["0,6", "0,8", "1,0", "1,2", "1,4"])
+ax.set_xlabel("rata-rata y (log-laju)")
+ax.spines["left"].set_visible(False)
+ax.tick_params(axis="y", length=0)
+ax.grid(axis="x", color="#e9eef0")
+ax.set_axisbelow(True)
+ax.legend(handles=[Line2D([], [], marker="|", color=INK, lw=0, ms=19, mew=4, label="Y asli"),
+                   Line2D([], [], marker="o", color="#9fb0b8", lw=0, ms=12, label="tebakan OLS"),
+                   Line2D([], [], marker="o", color=BLUE, lw=0, ms=12, label="tebakan GWR")],
+          loc="lower center", bbox_to_anchor=(0.42, 1.0), ncol=3, frameon=False, handletextpad=0.2, columnspacing=1.2)
+fig.tight_layout()
+fig.savefig(OUT / "y_asli.svg")
+plt.close(fig)
+(OUT / "y_asli.json").write_text(json.dumps(
+    [{"k": k, "v": [koma(x, 2) for x in r]} for k, r in rr.iterrows()], ensure_ascii=False, indent=1), encoding="utf-8")
 
 for nm, rss, tr in [("OLS", 183.3995, 8), ("GWR", 147.4823, 29.0639)]:
     k = 514
