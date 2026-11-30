@@ -3,7 +3,7 @@
 **Cara membaca**
 
 - Setiap bab berisi: pertanyaan yang dijawab, yang dipelajari, cara mengerjakan, alasan pilihan, dan letaknya di proyek.
-- Bab 2 sampai 8 punya bagian **Tanya jawab** di akhir, berisi pertanyaan yang muncul saat belajar.
+- Bab 2 sampai 11 punya bagian **Tanya jawab** di akhir, berisi pertanyaan yang muncul saat belajar.
 - Kode dapat dijalankan berurutan di satu notebook (kernel **Python (.venv gwr)**, notebook disimpan di folder `notebooks/`). Ketik ulang, jangan salin-tempel. Ubah angkanya dan lihat apa yang terjadi.
 - Tanda **[tercatat]** berarti alasannya tertulis di laporan atau dokumen proyek. Tanda **[umum]** berarti alasan metodologis umum yang saya tambahkan, bukan catatan keputusan kelompok. Saat ditanya dosen, pahami dulu dan sepakati dengan kelompok.
 
@@ -816,6 +816,58 @@ Nilai p: suruh semua siswa bertukar kursi secara acak 999 kali. Kalau kursi acak
 
 Ganti siswa menjadi kabupaten/kota, nilai ujian menjadi laju protes (log), dan teman sekitar menjadi 8 wilayah terdekat. Itulah Bab 7.
 
+**Nilai p dan 999 pengacakan itu maksudnya apa?**
+
+Pertanyaannya: kalau letak sebenarnya tidak berpengaruh, seberapa sering kita tetap mendapat angka setinggi 0,154 hanya karena kebetulan?
+
+1. Simpan Moran's I asli: 0,154.
+2. Kocok nilai log-laju ke 514 wilayah secara acak. Nilainya tetap, letaknya yang berubah. Misalnya nilai Sorong pindah ke Kediri.
+3. Hitung Moran's I dari letak acak itu.
+4. Ulangi 999 kali, lalu hitung berapa kali hasilnya mencapai 0,154 atau lebih.
+
+Hasilnya 0 kali. Hasil acak hanya antara −0,061 dan 0,057.
+
+$$
+p = \frac{\text{berapa kali hasil acak} \ge \text{asli} + 1}{999+1} = \frac{0+1}{1000} = 0{,}001
+$$
+
+Angka +1 mewakili susunan aslinya sendiri. Makin kecil p, makin sulit pola itu dijelaskan hanya oleh kebetulan. Batas yang lazim adalah 0,05. Nilai p bukan peluang bahwa polanya kebetulan, dan tidak mengukur seberapa kuat polanya (itu tugas nilai I).
+
+**Apa maksud "sulit disebut kebetulan"?**
+
+Ya, artinya ada bukti kuat bahwa polanya memang ada: wilayah berdekatan cenderung punya laju protes yang mirip. Kata "sulit" dipakai karena statistik memberi bukti, bukan kepastian 100%.
+
+Hasil ini memberi tahu **ada** pola, tetapi bukan **kenapa** polanya ada. Penyebabnya bisa kondisi wilayah yang mirip, aksi yang menular, isu yang sama, atau cara data dicatat.
+
+Kalau p besar, kesimpulannya "belum ada cukup bukti pola", bukan "terbukti tidak ada pola".
+
+**Cara membaca label LISA (tinggi-tinggi, tinggi-rendah, dan seterusnya)**
+
+Kata **pertama** adalah wilayah itu sendiri, kata **kedua** adalah rata-rata 8 tetangganya. "Tinggi" berarti di atas rata-rata nasional log-laju (0,772), "rendah" berarti di bawahnya.
+
+| Label | Wilayah itu | Tetangganya | Warna di peta | Jumlah | Artinya |
+| --- | --- | --- | --- | --- | --- |
+| Tinggi-tinggi | tinggi | tinggi | Merah | 37 | Kelompok laju tinggi |
+| Rendah-rendah | rendah | rendah | Biru | 34 | Kelompok laju rendah |
+| Tinggi-rendah | tinggi | rendah | Oranye | 12 | Tinggi sendirian di antara yang rendah |
+| Rendah-tinggi | rendah | tinggi | Biru muda | 16 | Rendah sendirian di antara yang tinggi |
+| Tidak signifikan | | | Abu-abu | 415 | Belum cukup bukti (p LISA ≥ 0,05) |
+
+Dua label pertama adalah kelompok, dua berikutnya adalah wilayah yang berbeda dari sekitarnya. "Tinggi" dan "rendah" dibandingkan dengan rata-rata, jadi tinggi belum tentu banyak jumlah kejadiannya.
+
+**Setelah tahu ada pengelompokan, lalu apa?**
+
+Pengelompokan adalah petunjuk untuk langkah berikutnya. Label LISA tidak dimasukkan ke OLS atau GWR.
+
+| Akibat | Langkah berikutnya | Bab |
+| --- | --- | --- |
+| Data antarwilayah mungkin tidak saling bebas | Jalankan OLS, lalu cek apakah residualnya masih berpola | 8 |
+| Residual OLS masih berpola (0,183) | Coba model spasial, GWR, lalu cek residualnya (0,079) | 9 |
+| Tetangga mirip, jadi bisa "membocorkan" jawaban | Validasi silang memakai blok geografis, bukan acak | 11 |
+| Klaster tinggi ada di Papua, Maluku, dan Sulawesi | Bahan pembahasan: kenapa di sana? | 12 |
+
+Pengelompokan Y sendiri belum berarti OLS gagal. Kalau X juga mengelompok dan bisa menjelaskannya, residual OLS akan acak. Karena itu residualnya harus diperiksa.
+
 **Penjelasan Bab 7 dari nol**
 
 Pertanyaannya satu: apakah wilayah yang berdekatan punya nilai yang mirip? Langkahnya tentukan tetangga, hitung kemiripan (Moran's I), cek apakah itu kebetulan (nilai p), lalu cari letaknya (LISA).
@@ -897,6 +949,24 @@ Bukan. Keduanya alat pemeriksaan (diagnostik) di sekitar model. GWR tetap bisa d
 Pemeriksaan ini lazim dilakukan karena membantu menjawab apakah model spasial layak dicoba, dan apakah pola spasialnya berkurang sesudahnya.
 
 Moran's I mengukur **autokorelasi** (nilai yang berdekatan mirip), sedangkan GWR menangani **heterogenitas** (pengaruh X berbeda antarwilayah). Keduanya bisa berkaitan, tetapi tidak sama. Autokorelasi Y atau residual tidak otomatis membuktikan GWR diperlukan. Model yang langsung menangani ketergantungan antartetangga adalah SAR (*Spatial Lag*) dan SEM (*Spatial Error*). Bukti yang lebih langsung untuk heterogenitas adalah perbandingan AICc OLS dan GWR serta uji variasi koefisien (Monte Carlo).
+
+**Apakah KNN butuh centroid?**
+
+KNN butuh **satu titik per wilayah** supaya jarak bisa dihitung, tetapi titiknya tidak harus centroid. Proyek memakai *representative point*, yaitu titik yang pasti berada di dalam wilayah.
+
+| | Centroid | Representative point (dipakai) |
+| --- | --- | --- |
+| Arti | Titik pusat luas | Titik yang dijamin di dalam poligon |
+| Kelemahan | Bisa jatuh di laut atau wilayah lain | Belum tentu di tengah |
+| Jatuh di luar wilayahnya | 36 dari 514 | 0 dari 514 |
+
+Contoh yang centroid-nya jatuh di luar: Nias Selatan, Kepulauan Mentawai, dan Bintan.
+
+Langkahnya: ubah ke EPSG:6933, ambil representative point, hitung jarak lurus, lalu ambil 8 wilayah terdekat (`src/protest_analysis/spatial/weights.py`). GWR memakai titik yang sama, tetapi diubah ke bujur-lintang dan jaraknya Haversine.
+
+Uji cepat (tidak ada di laporan): dengan centroid, rata-rata 7,5 dari 8 tetangga tetap sama, dan Moran's I menjadi 0,153 (representative point 0,154).
+
+KNN berbeda dari K-Means. K-Means mencari centroid kelompok dan membagi data menjadi k kelompok. KNN di sini hanya mencari k tetangga terdekat, tanpa centroid kelompok. KNN di sini juga bukan model klasifikasi.
 
 ---
 
@@ -992,6 +1062,48 @@ Bisa berkurang, tergantung bentuknya. Uji cepat ini **tidak ada di laporan**, ha
 | GWR | 29,06 | 0,462 | 880,9 | 0,079 |
 
 Pulau dan provinsi hanya membedakan **tingkat dasar** (intersep). GWR juga membedakan **pengaruh X**. Karena AICc OLS + pulau dan OLS + provinsi lebih rendah daripada GWR, klaim yang aman adalah "GWR lebih cocok daripada **OLS biasa** dengan 7 X yang sama", bukan "GWR model terbaik".
+
+**Kalau Moran's I residual 0,183, lalu kenapa?**
+
+Artinya kesalahan OLS tidak acak: wilayah yang ditebak terlalu rendah cenderung berdekatan dengan yang terlalu rendah, begitu pula sebaliknya. Akibatnya:
+
+1. **Ada informasi lokasi yang belum tertangkap.** Residual (0,183) bahkan lebih mengelompok daripada Y sendiri (0,154), jadi 7 X belum menjelaskan pola spasialnya.
+2. **Galat baku dan nilai p OLS kurang bisa dipercaya.** OLS menganggap kesalahan antarwilayah saling bebas. Kalau autokorelasinya positif, galat baku biasanya terlalu kecil. HC3 tidak memperbaiki ini.
+3. **Ada alasan mencoba model spasial.** Setelah GWR, nilainya 0,079 (p = 0,001), jadi berkurang tetapi belum hilang.
+
+Angka ini tidak membuktikan bahwa OLS tidak berguna, GWR pasti benar, atau pengaruh X pasti berbeda antarwilayah. Penyebabnya bisa juga variabel yang belum ada atau protes yang menular.
+
+**Idealnya Moran's I residual berapa?**
+
+Mendekati 0 dan tidak signifikan (p di atas 0,05). Tepatnya, nilai harapan kalau letaknya acak adalah:
+
+$$
+E[I] = \frac{-1}{n-1} = \frac{-1}{513} \approx -0{,}002
+$$
+
+| Model | Moran's I residual | p | Dibanding ideal |
+| --- | --- | --- | --- |
+| Ideal | sekitar 0 | > 0,05 | |
+| OLS | 0,183 | 0,001 | Jauh |
+| GWR | 0,079 | 0,001 | Lebih dekat, belum tercapai |
+
+Nilai negatif yang besar juga tidak ideal, karena kesalahannya berselang-seling. Tidak ada satu ambang angka yang berlaku umum, jadi lihat nilai I dan p bersama. Sebagai gambaran, 999 pengacakan Y di Bab 7 berada antara −0,061 dan 0,057.
+
+Yang idealnya mendekati 0 ada dua: residual tiap wilayah (tebakan tepat) dan Moran's I residual (kesalahan tidak berpola). Residual boleh besar, asalkan letaknya acak.
+
+**Apa hubungan 0,154 dan 0,183?**
+
+Alat ukurnya sama (Moran's I, KNN k = 8), yang diukur berbeda.
+
+| Moran's I | Yang diukur | Pertanyaan |
+| --- | --- | --- |
+| 0,154 | Laju protes (y) | Apakah protesnya mengelompok? |
+| 0,183 | Residual OLS | Setelah 7 X dipakai, apakah sisanya masih mengelompok? |
+| 0,079 | Residual GWR | Setelah GWR dipakai, apakah sisanya masih mengelompok? |
+
+Kalau 7 X menjelaskan pola spasialnya, angka residual akan turun mendekati 0. Ternyata tidak turun. Keduanya tidak bisa dikurangkan, misalnya "0,183 − 0,154 = pola baru".
+
+Residual bisa lebih mengelompok daripada y, karena X bisa menjelaskan bagian y yang **tidak** berpola, sehingga sisanya justru lebih berpola. Uji cepat (tidak ada di laporan) dengan OLS satu X menunjukkan arah itu: residual dari RLS saja 0,266 dan dari ibu kota provinsi saja 0,206, keduanya di atas 0,154. Dugaannya, OLS memaksakan satu pengaruh RLS untuk seluruh Indonesia, padahal di Indonesia timur polanya berbeda.
 
 ---
 
@@ -1089,6 +1201,173 @@ Menguji 514 wilayah sekaligus pasti menghasilkan sebagian "signifikan" karena ke
 
 **Di proyek:** `scripts/model_gwr.py`.
 
+### Tanya jawab
+
+**Haversine itu apa?**
+
+Rumus jarak terpendek antara dua titik di permukaan bumi yang melengkung, dari lintang ($\phi$) dan bujur ($\lambda$) dalam radian:
+
+$$
+h = \sin^2\!\left(\frac{\phi_2-\phi_1}{2}\right) + \cos\phi_1\cos\phi_2\,\sin^2\!\left(\frac{\lambda_2-\lambda_1}{2}\right), \qquad d = 2R\arcsin\sqrt{h}
+$$
+
+$R = 6.371$ km adalah jari-jari bumi. Contoh Surakarta (110,823; −7,559) ke Kota Metro (105,310; −5,117):
+
+$$
+h \approx 0{,}002737, \qquad d = 2 \times 6.371 \times \arcsin\sqrt{0{,}002737} \approx 666{,}9 \text{ km}
+$$
+
+Pythagoras langsung dari koordinat menghasilkan 6,03 **derajat**, bukan km. Panjang 1 derajat bujur juga berubah menurut lintang: sekitar 111,2 km di khatulistiwa, 109,2 km di lintang 11, dan 55,6 km di lintang 60. Di Indonesia bedanya kecil, tetapi Haversine langsung memberi km dan memperhitungkan lengkung bumi.
+
+Jarak dihitung antara titik wakil wilayah, dalam garis lurus di permukaan bumi, bukan jarak jalan. Di proyek, Haversine dipakai GWR untuk menghitung bobot. KNN untuk Moran's I memakai jarak pada EPSG:6933, bukan Haversine. Pada `mgwr` pilihan ini adalah `spherical=True`.
+
+**Haversine langkah demi langkah**
+
+Surakarta: bujur 110,8227, lintang −7,5586. Kota Metro: bujur 105,3103, lintang −5,1166.
+
+| Langkah | Hitungan | Hasil |
+| --- | --- | --- |
+| 1. Selisih lintang | −5,1166 − (−7,5586) | 2,4419° = 0,042620 rad |
+| 2. Selisih bujur | 105,3103 − 110,8227 | −5,5124° = −0,096209 rad |
+| 3. Bagian lintang | $\sin^2(0{,}042620/2)$ | 0,000454 |
+| 4. Bagian bujur | $\sin^2(-0{,}096209/2)$ | 0,002312 |
+| 5. Cosinus | $\cos(-7{,}5586°)\times\cos(-5{,}1166°)$ | 0,9913 × 0,9960 = 0,9874 |
+| 6. $h$ | $0{,}000454 + 0{,}9874\times0{,}002312$ | 0,002737 |
+| 7. Sudut | $2\arcsin\sqrt{0{,}002737}$ | 0,10468 rad |
+| 8. Jarak | $6.371\times0{,}10468$ | 666,9 km |
+
+Derajat diubah ke radian dengan dikali $\pi/180$. Langkah 5 menyesuaikan panjang derajat bujur, yang mengecil saat menjauhi khatulistiwa. Langkah 7 memberi sudut antara kedua titik dari pusat bumi, dan langkah 8 mengubahnya menjadi panjang busur.
+
+**Bagaimana cara memberi bobot?**
+
+Contoh untuk Surakarta:
+
+1. Hitung jarak Surakarta ke semua 514 wilayah (Haversine).
+2. Urutkan dari yang terdekat. Surakarta sendiri (0 km) adalah urutan ke-1.
+3. Ambil jarak urutan ke-300. Itulah bandwidth: $b \approx 1.251{,}7$ km.
+4. Ubah tiap jarak menjadi bobot:
+
+$$
+w = \begin{cases}\left[1-(d/b)^2\right]^2 & d<b\ 0 & d\ge b\end{cases}
+$$
+
+| Wilayah | $d$ (km) | $d/b$ | Bobot |
+| --- | --- | --- | --- |
+| Surakarta | 0 | 0 | 1 |
+| Sukoharjo | 14,7 | 0,0117 | 0,9997 |
+| Lamongan | 173,1 | 0,1383 | 0,9621 |
+| Kota Metro | 666,9 | 0,5328 | 0,5128 |
+| Sumba Timur | 1.056,6 | 0,8441 | 0,0826 |
+| Batu Bara | 1.736,3 | 1,3872 | 0 |
+
+5. Susun 514 bobot itu di diagonal matriks $\mathbf W_i$, lalu jalankan regresi terbobot.
+6. Ulangi dari awal untuk wilayah lain. Setiap wilayah punya bandwidth dan bobotnya sendiri.
+
+Bobot mengalikan **kuadrat kesalahan**, bukan jumlah protesnya: $\sum_j w_{ij}(y_j-\hat y_j)^2$. Kesalahan di wilayah berbobot besar lebih diperhatikan saat mencari koefisien.
+
+Bobot tidak dipilih manual. Yang dipilih adalah bentuk kernel (bisquare) dan N (300, dari AICc).
+
+**Koefisien Surakarta lebih besar atau lebih kecil dari OLS, artinya apa?**
+
+Koefisien menunjukkan seberapa kuat suatu X berkaitan dengan y, dengan X lain tetap. Koefisien lokal yang lebih besar berarti kaitannya **lebih kuat di sekitar Surakarta** daripada rata-rata nasional, bukan berarti modelnya lebih bagus.
+
+| X | OLS (nasional) | Sekitar Surakarta | Arah | Interval 95% kasar (GWR) |
+| --- | --- | --- | --- | --- |
+| RLS | 0,185 | 0,232 | Lebih kuat | 0,091 sampai 0,373 |
+| Ibu kota provinsi | 0,319 | 0,246 | Lebih lemah | 0,157 sampai 0,336 |
+
+Satu simpangan baku RLS adalah 1,61 tahun. Di sekitar Surakarta, wilayah yang RLS-nya lebih tinggi 1,61 tahun berkaitan dengan y lebih tinggi 0,232:
+
+$$
+e^{0{,}232} \approx 1{,}26 \;\text{(GWR)}, \qquad e^{0{,}185} \approx 1{,}20 \;\text{(OLS)}
+$$
+
+Artinya $(1+\text{laju})$ diperkirakan sekitar 26% lebih tinggi menurut GWR dan 20% menurut OLS. Yang naik adalah $(1+\text{laju})$, bukan laju langsung.
+
+Interval GWR pada tabel masih mencakup nilai OLS, jadi untuk Surakarta saja perbedaannya **belum jelas secara statistik**. Interval ini dihitung dari koefisien $\pm 1{,}96$ galat baku, tanpa koreksi uji berganda dan tanpa memperhitungkan ketidakpastian OLS. Variasi koefisien secara keseluruhan diuji dengan Monte Carlo (100 iterasi).
+
+Koefisien lokal berasal dari 300 wilayah terdekat dengan bobot jarak, bukan dari data Surakarta saja. Surakarta juga bukan ibu kota provinsi: 0,246 adalah perbedaan terkait status ibu kota di wilayah sekitarnya. Semuanya asosiasi, bukan sebab-akibat.
+
+**Output GWR itu apa? Positif dan negatif per wilayah?**
+
+Output utamanya adalah **koefisien tiap variabel di tiap wilayah**: 514 wilayah × 8 koefisien (intersep dan 7 X). Positif atau negatif hanya tandanya. Koefisien juga punya besar dan signifikansi.
+
+| Yang dibaca | Contoh kepadatan di Surakarta |
+| --- | --- |
+| Tanda | Positif: makin padat, y cenderung makin tinggi |
+| Besar | 0,151 |
+| Signifikansi | Tidak signifikan, jadi abu-abu di peta |
+
+Output lain untuk tiap wilayah: tebakan $\hat y_i$, residual, nilai t, dan R² lokal. Output untuk seluruh model: bandwidth, R², AICc, dan $\mathrm{tr}(\mathbf S)$. Tersimpan di `results/tables/08_gwr_local.csv` dan `08_model_comparison.csv`.
+
+Tebakan Surakarta memakai koefisien lokalnya: $\hat y = \mathbf x^\top\hat{\boldsymbol\beta} \approx 1{,}198$, sedangkan nilai aslinya 1,887.
+
+Positif berarti X dan protes cenderung naik bersama, bukan berarti protes di wilayah itu tinggi. Satu wilayah bisa punya koefisien positif untuk satu X dan negatif untuk X lain.
+
+**Bagaimana membaca rumus OLS dan GWR di slide 7?**
+
+$$
+\hat{\boldsymbol\beta}=(\mathbf X^\top\mathbf X)^{-1}\mathbf X^\top\mathbf y, \qquad \hat{\boldsymbol\beta}_i=(\mathbf X^\top\mathbf W_i\mathbf X)^{-1}\mathbf X^\top\mathbf W_i\mathbf y
+$$
+
+Dibaca: "beta topi sama dengan X transpos X, invers, dikali X transpos y". Untuk GWR: "beta topi i sama dengan X transpos W i X, invers, dikali X transpos W i y".
+
+| Simbol | Dibaca | Artinya | Ukuran |
+| --- | --- | --- | --- |
+| $\hat{\boldsymbol\beta}$ | beta topi | Koefisien hasil estimasi | 8 × 1 |
+| $\mathbf X$ | X | Tabel X, kolom pertama berisi 1 (intersep) | 514 × 8 |
+| $\mathbf X^\top$ | X transpos | X yang baris dan kolomnya ditukar | 8 × 514 |
+| $(\cdot)^{-1}$ | invers | "Pembagian" untuk matriks | 8 × 8 |
+| $\mathbf y$ | y | Log-laju semua wilayah | 514 × 1 |
+| $\mathbf W_i$ | W i | Bobot untuk wilayah $i$, di diagonal | 514 × 514 |
+
+Contoh empat kota di Bab 0, dengan $\mathbf y=(1,2,1,0)^\top$ dan x = 1, 2, 1, 2:
+
+$$
+\mathbf X=\begin{bmatrix}1&1\1&2\1&1\1&2\end{bmatrix}, \quad
+\mathbf X^\top\mathbf X=\begin{bmatrix}4&6\6&10\end{bmatrix}, \quad
+\mathbf X^\top\mathbf y=\begin{bmatrix}4\6\end{bmatrix}
+$$
+
+$$
+\hat{\boldsymbol\beta}=\frac14\begin{bmatrix}10&-6\-6&4\end{bmatrix}\begin{bmatrix}4\6\end{bmatrix}=\begin{bmatrix}1\0\end{bmatrix}
+\quad\text{(intersep 1, kemiringan 0)}
+$$
+
+Untuk barat, bobotnya 1, 1, 0, 0:
+
+$$
+\mathbf X^\top\mathbf W\mathbf X=\begin{bmatrix}2&3\3&5\end{bmatrix}, \quad
+\mathbf X^\top\mathbf W\mathbf y=\begin{bmatrix}3\5\end{bmatrix}, \quad
+\hat{\boldsymbol\beta}=\begin{bmatrix}5&-3\-3&2\end{bmatrix}\begin{bmatrix}3\5\end{bmatrix}=\begin{bmatrix}0\1\end{bmatrix}
+\quad\text{(kemiringan +1)}
+$$
+
+**Kenapa bisquare?**
+
+Alasan metodologis [umum]; dokumen proyek tidak mencatat perbandingan antarkernel:
+
+1. Wilayah di luar bandwidth berbobot tepat nol, sehingga jelas data mana yang dipakai.
+2. Bobot turun mulus sampai nol, tidak putus mendadak.
+3. Cocok dengan bandwidth adaptif: tepat sekitar N wilayah terdekat yang dipakai.
+4. Umum dipakai dan merupakan pilihan bawaan `mgwr`.
+
+| Kernel | Bobot menjadi nol? |
+| --- | --- |
+| Bisquare | Ya, di luar bandwidth |
+| Gaussian | Tidak pernah tepat nol |
+| Exponential | Tidak pernah tepat nol |
+
+Uji cepat (**tidak ada di laporan**), semuanya adaptif dan bandwidth dipilih dengan AICc:
+
+| Kernel | N | tr(S) | R² | AICc | Kepadatan + / − |
+| --- | --- | --- | --- | --- | --- |
+| **Bisquare** | 300 | 29,06 | 0,462 | 880,9 | 145 / 27 |
+| Gaussian | 62 | 40,03 | 0,489 | 879,9 | 119 / 17 |
+| Exponential | 58 | 49,91 | 0,515 | 877,1 | 98 / 9 |
+
+N antarkernel tidak bisa dibandingkan langsung. Bisquare **bukan** yang AICc-nya terendah, tetapi selisihnya kecil (1,1 dan 3,9) dibanding selisih GWR dan OLS (66,4). Kesimpulan bahwa GWR lebih cocok daripada OLS dan kepadatan berbalik arah tetap sama, tetapi jumlah wilayah signifikannya berubah.
+
 ---
 
 ## Bab 10. Memilih bandwidth: AICc
@@ -1128,6 +1407,30 @@ Hasil: OLS 947,3. Dari N = 50 (1007,3) turun ke 300 (880,9), lalu naik ke 513 (9
 - N = 513 belum sama dengan OLS, karena bobot tetap turun menurut jarak. OLS tercapai ketika semua bobot 1.
 
 **Latihan:** gambar kurva AICc terhadap N. Grafik ini dipakai di slide 10.
+
+### Tanya jawab
+
+**AICc itu apa?**
+
+*Corrected Akaike Information Criterion* (kriteria informasi Akaike terkoreksi). Akaike adalah nama penemunya, Hirotugu Akaike. Fungsinya memilih model: cocok dengan data, tetapi tidak lebih rumit dari yang perlu.
+
+| Bagian | Kalau model makin rumit |
+| --- | --- |
+| Kecocokan, $n\ln(\mathrm{RSS}/n)$ | Cenderung turun (membaik) |
+| Konstanta, $n\ln(2\pi)$ | Tetap |
+| Penalti, $n\,\frac{n+\mathrm{tr}(\mathbf S)}{n-2-\mathrm{tr}(\mathbf S)}$ | Naik |
+
+Huruf c berarti *corrected*: penaltinya dikoreksi supaya lebih berat ketika parameter banyak dibanding jumlah data.
+
+| N | Kecocokan (R²) | Kerumitan (tr(S)) | AICc |
+| --- | --- | --- | --- |
+| 50 | 0,689, paling cocok | 160,31, paling rumit | 1007,3 |
+| **300** | 0,462 | 29,06 | **880,9** |
+| OLS | 0,331 | 8 | 947,3 |
+
+Cara membaca: makin kecil makin baik, nilainya tidak punya arti sendiri, dan hanya boleh dibandingkan pada data dan Y yang sama. Sebagai patokan umum, selisih di bawah 2 dianggap setara dan di atas 10 dianggap jelas. Selisih OLS dan GWR kita 66,4. Selisih N = 300 (880,9) dan N = 250 (882,8) hanya 1,9, jadi keduanya hampir setara.
+
+AICc dihitung dari data latih, jadi tidak menggantikan validasi silang. AICc rendah juga tidak berarti modelnya benar, hanya lebih baik di antara yang dibandingkan.
 
 ---
 
@@ -1177,6 +1480,88 @@ Hasil versi lengkap di proyek:
 **Kesimpulan yang jujur:** konsisten, tetapi kecil. GWR menang di 10 dari 15 fold dan kalah di blok paling timur. GWR lebih berguna untuk memahami perbedaan daerah daripada untuk menebak.
 
 **Di proyek:** `scripts/spatial_cv.py`.
+
+### Tanya jawab
+
+**Metrik evaluasinya apa saja?**
+
+| Metrik | Menjawab | Bagus kalau | OLS | GWR |
+| --- | --- | --- | --- | --- |
+| R² | Berapa variasi yang dijelaskan? | Tinggi | 0,331 | 0,462 |
+| R² terkoreksi | Sama, dengan memperhitungkan jumlah parameter | Tinggi | 0,322 | 0,430 |
+| AICc | Cocok, tetapi tidak terlalu rumit? | Rendah | 947,3 | 880,9 |
+| Moran's I residual | Kesalahannya masih mengelompok? | Dekat 0 | 0,183 | 0,079 |
+| RMSE (luar sampel) | Rata-rata meleset, yang besar dihukum lebih berat | Rendah | 0,656 / 0,623 / 0,654 | 0,651 / 0,610 / 0,633 |
+| MAE (luar sampel) | Rata-rata meleset | Rendah | 0,505 / 0,485 / 0,505 | 0,487 / 0,473 / 0,482 |
+| R² OOF (luar sampel) | Seperti R², pada data yang tidak dilatih | Tinggi | 0,194 / 0,272 / 0,198 | 0,205 / 0,302 / 0,249 |
+
+Tiga angka di luar sampel berurutan: pita bujur, pita lintang, bujur + buffer 100 km.
+
+$$
+\mathrm{RMSE}=\sqrt{\frac1n\sum_i(y_i-\hat y_i)^2}, \qquad \mathrm{MAE}=\frac1n\sum_i|y_i-\hat y_i|
+$$
+
+Contoh kesalahan 1, 1, dan 4: $\mathrm{MAE}=(1+1+4)/3=2$ dan $\mathrm{RMSE}=\sqrt{(1+1+16)/3}\approx 2{,}45$. RMSE lebih besar karena kesalahan 4 dikuadratkan. Satuan RMSE dan MAE adalah log-laju, bukan jumlah protes.
+
+Akurasi, presisi, recall, dan F1 tidak dipakai karena itu untuk klasifikasi, sedangkan ini regresi. VIF, dispersi, Breusch-Pagan, dan Jarque-Bera adalah pemeriksaan data atau asumsi, bukan metrik untuk membandingkan model.
+
+**Bagaimana menghitung tiap metrik, dan mengukur apa?**
+
+Bahan: $n = 514$; jumlah kuadrat terhadap rata-rata $\mathrm{TSS} = 274{,}24$; jumlah kuadrat kesalahan $\mathrm{RSS}_{\mathrm{OLS}} = 183{,}40$ dan $\mathrm{RSS}_{\mathrm{GWR}} = 147{,}48$; parameter efektif 8 dan 29,06.
+
+*1. R².* Porsi variasi yang dijelaskan, dibanding menebak rata-rata.
+
+$$
+R^2 = 1-\frac{\mathrm{RSS}}{\mathrm{TSS}}: \qquad 1-\frac{183{,}40}{274{,}24}=0{,}331, \qquad 1-\frac{147{,}48}{274{,}24}=0{,}462
+$$
+
+*2. R² terkoreksi.* R² yang memperhitungkan banyaknya parameter.
+
+$$
+R^2_{\mathrm{adj}} = 1-\frac{\mathrm{RSS}/\mathrm{df}}{\mathrm{TSS}/(n-1)}
+$$
+
+$$
+\text{OLS: } 1-\frac{183{,}40/506}{274{,}24/513}=0{,}322, \qquad \text{GWR: } 1-\frac{147{,}48/483{,}94}{274{,}24/513}=0{,}430
+$$
+
+Derajat bebas OLS adalah $514-8=506$. `mgwr` memakai $n-\mathrm{tr}(\mathbf S)-1 = 483{,}94$. Konvensinya sedikit berbeda, tetapi pengaruhnya kecil (GWR menjadi 0,431 kalau memakai $n-\mathrm{tr}(\mathbf S)$).
+
+*3. AICc.* Kecocokan ditambah penalti kerumitan. Yang dibandingkan adalah selisihnya pada Y yang sama.
+
+$$
+\mathrm{AICc}=n\ln\frac{\mathrm{RSS}}{n}+n\ln(2\pi)+n\,\frac{n+\mathrm{tr}(\mathbf S)}{n-2-\mathrm{tr}(\mathbf S)}
+$$
+
+$$
+\text{OLS: } -529{,}7+944{,}7+532{,}4 \approx 947{,}3, \qquad \text{GWR: } -641{,}7+944{,}7+578{,}0 \approx 880{,}9
+$$
+
+Suku-sukunya dibulatkan, jadi jumlahnya bisa berbeda 0,1.
+
+*4. Moran's I residual.* Apakah kesalahan mengelompok di peta. Rumusnya seperti Bab 7, dengan $e_i$ residual:
+
+$$
+I=\frac{\sum_i e_i\cdot(\text{rata-rata } e \text{ dari 8 tetangga})}{\sum_i e_i^2}
+$$
+
+Ini berlaku karena residual OLS berata-rata nol. Untuk GWR, residual dikurangi rata-ratanya dulu.
+
+*5 sampai 7, luar sampel.* Contoh rancangan bujur + buffer 100 km. Jumlah kuadrat kesalahan 220,06 (OLS) dan 206,03 (GWR), jumlah kesalahan mutlak 259,5 dan 247,8.
+
+$$
+\mathrm{RMSE}: \quad \sqrt{\frac{220{,}06}{514}}=0{,}654, \qquad \sqrt{\frac{206{,}03}{514}}=0{,}633
+$$
+
+$$
+\mathrm{MAE}: \quad \frac{259{,}5}{514}=0{,}505, \qquad \frac{247{,}8}{514}=0{,}482
+$$
+
+$$
+R^2_{\mathrm{OOF}}: \quad 1-\frac{220{,}06}{274{,}24}=0{,}198, \qquad 1-\frac{206{,}03}{274{,}24}=0{,}249
+$$
+
+RMSE mengukur besar kesalahan dengan hukuman lebih berat untuk kesalahan besar, MAE mengukur rata-rata kesalahan tanpa hukuman itu, dan R² OOF mengukur porsi variasi yang dijelaskan pada data yang tidak dilatih.
 
 ---
 
