@@ -1,0 +1,1096 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+  "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="590.4pt" height="374.4pt" viewBox="0 0 590.4 374.4" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ <metadata>
+  <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+   <cc:Work>
+    <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
+    <dc:date>2026-11-30T09:09:20.324941</dc:date>
+    <dc:format>image/svg+xml</dc:format>
+    <dc:creator>
+     <cc:Agent>
+      <dc:title>Matplotlib v3.11.2, https://matplotlib.org/</dc:title>
+     </cc:Agent>
+    </dc:creator>
+   </cc:Work>
+  </rdf:RDF>
+ </metadata>
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="figure_1">
+  <g id="patch_1">
+   <path d="M 0 374.4 
+L 590.4 374.4 
+L 590.4 0 
+L 0 0 
+z
+" style="fill: #ffffff"/>
+  </g>
+  <g id="axes_1">
+   <g id="patch_2">
+    <path d="M 60.883 303.594 
+L 305.5315 303.594 
+L 305.5315 41.784 
+L 60.883 41.784 
+z
+" style="fill: #ffffff"/>
+   </g>
+   <g id="matplotlib.axis_1">
+    <g id="xtick_1">
+     <g id="line2d_1">
+      <defs>
+       <path id="m784a056c43" d="M 0 0 
+L 0 3.5 
+" style="stroke: #3d5662; stroke-width: 0.8"/>
+      </defs>
+      <g>
+       <use xlink:href="#m784a056c43" x="92.793674" y="303.594" style="fill: #3d5662; stroke: #3d5662; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_1">
+      <!-- 1 -->
+      <g style="fill: #3d5662" transform="translate(89.725705 327.05) scale(0.17 -0.17)">
+       <defs>
+        <path id="Montserrat-Regular-81" d="M 1114 0 
+L 1114 4070 
+L 58 4070 
+L 58 4480 
+L 1574 4480 
+L 1574 0 
+L 1114 0 
+z
+" transform="scale(0.015625)"/>
+       </defs>
+       <use xlink:href="#Montserrat-Regular-81"/>
+      </g>
+     </g>
+    </g>
+    <g id="xtick_2">
+     <g id="line2d_2">
+      <g>
+       <use xlink:href="#m784a056c43" x="199.162587" y="303.594" style="fill: #3d5662; stroke: #3d5662; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_2">
+      <!-- 2 -->
+      <g style="fill: #3d5662" transform="translate(194.334853 327.05) scale(0.17 -0.17)">
+       <defs>
+        <path id="Montserrat-Regular-82" d="M 250 0 
+L 250 326 
+L 2112 2150 
+Q 2368 2400 2496 2589 
+Q 2624 2778 2669 2944 
+Q 2714 3110 2714 3258 
+Q 2714 3648 2448 3872 
+Q 2182 4096 1664 4096 
+Q 1267 4096 963 3974 
+Q 659 3853 442 3597 
+L 115 3878 
+Q 378 4186 787 4352 
+Q 1197 4518 1702 4518 
+Q 2157 4518 2489 4374 
+Q 2822 4230 3004 3955 
+Q 3187 3680 3187 3309 
+Q 3187 3091 3126 2880 
+Q 3066 2669 2909 2435 
+Q 2752 2202 2451 1907 
+L 928 410 
+L 3392 410 
+L 3392 0 
+L 250 0 
+z
+" transform="scale(0.015625)"/>
+       </defs>
+       <use xlink:href="#Montserrat-Regular-82"/>
+      </g>
+     </g>
+    </g>
+    <g id="text_3">
+     <!-- x -->
+     <g style="fill: #102a38" transform="translate(178.667719 351.773) scale(0.17 -0.17)">
+      <defs>
+       <path id="Montserrat-Regular-76" d="M 122 0 
+L 1453 1728 
+L 186 3360 
+L 698 3360 
+L 1709 2048 
+L 2720 3360 
+L 3219 3360 
+L 1952 1728 
+L 3296 0 
+L 2778 0 
+L 1709 1408 
+L 634 0 
+L 122 0 
+z
+" transform="scale(0.015625)"/>
+      </defs>
+      <use xlink:href="#Montserrat-Regular-76"/>
+     </g>
+    </g>
+   </g>
+   <g id="matplotlib.axis_2">
+    <g id="ytick_1">
+     <g id="line2d_3">
+      <defs>
+       <path id="m6aeac4d6e7" d="M 0 0 
+L -3.5 0 
+" style="stroke: #3d5662; stroke-width: 0.8"/>
+      </defs>
+      <g>
+       <use xlink:href="#m6aeac4d6e7" x="60.883" y="266.848737" style="fill: #3d5662; stroke: #3d5662; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_4">
+      <!-- 0 -->
+      <g style="fill: #3d5662" transform="translate(42.628469 275.076737) scale(0.17 -0.17)">
+       <defs>
+        <path id="Montserrat-Regular-80" d="M 2118 -38 
+Q 1600 -38 1197 234 
+Q 794 506 563 1014 
+Q 333 1523 333 2240 
+Q 333 2957 563 3465 
+Q 794 3974 1197 4246 
+Q 1600 4518 2118 4518 
+Q 2637 4518 3040 4246 
+Q 3443 3974 3676 3465 
+Q 3910 2957 3910 2240 
+Q 3910 1523 3676 1014 
+Q 3443 506 3040 234 
+Q 2637 -38 2118 -38 
+z
+M 2118 384 
+Q 2515 384 2809 598 
+Q 3104 813 3270 1225 
+Q 3437 1638 3437 2240 
+Q 3437 2842 3270 3254 
+Q 3104 3667 2809 3881 
+Q 2515 4096 2118 4096 
+Q 1734 4096 1433 3881 
+Q 1133 3667 966 3254 
+Q 800 2842 800 2240 
+Q 800 1638 966 1225 
+Q 1133 813 1433 598 
+Q 1734 384 2118 384 
+z
+" transform="scale(0.015625)"/>
+       </defs>
+       <use xlink:href="#Montserrat-Regular-80"/>
+      </g>
+     </g>
+    </g>
+    <g id="ytick_2">
+     <g id="line2d_4">
+      <g>
+       <use xlink:href="#m6aeac4d6e7" x="60.883" y="174.985579" style="fill: #3d5662; stroke: #3d5662; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_5">
+      <!-- 1 -->
+      <g style="fill: #3d5662" transform="translate(47.747063 183.213579) scale(0.17 -0.17)">
+       <use xlink:href="#Montserrat-Regular-81"/>
+      </g>
+     </g>
+    </g>
+    <g id="ytick_3">
+     <g id="line2d_5">
+      <g>
+       <use xlink:href="#m6aeac4d6e7" x="60.883" y="83.122421" style="fill: #3d5662; stroke: #3d5662; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_6">
+      <!-- 2 -->
+      <g style="fill: #3d5662" transform="translate(44.227531 91.350421) scale(0.17 -0.17)">
+       <use xlink:href="#Montserrat-Regular-82"/>
+      </g>
+     </g>
+    </g>
+    <g id="text_7">
+     <!-- y -->
+     <g style="fill: #102a38" transform="translate(34.361469 177.296266) rotate(-90) scale(0.17 -0.17)">
+      <defs>
+       <path id="Montserrat-Regular-77" d="M 659 -1274 
+Q 422 -1274 208 -1197 
+Q -6 -1120 -160 -966 
+L 51 -627 
+Q 179 -749 329 -816 
+Q 480 -883 666 -883 
+Q 890 -883 1053 -758 
+Q 1216 -634 1363 -320 
+L 1510 6 
+L 6 3360 
+L 480 3360 
+L 1747 506 
+L 3014 3360 
+L 3462 3360 
+L 1779 -403 
+Q 1638 -730 1468 -922 
+Q 1299 -1114 1100 -1194 
+Q 902 -1274 659 -1274 
+z
+" transform="scale(0.015625)"/>
+      </defs>
+      <use xlink:href="#Montserrat-Regular-77"/>
+     </g>
+    </g>
+   </g>
+   <g id="line2d_6">
+    <defs>
+     <path id="mbb796b636c" d="M -10 10 
+L 10 10 
+L 10 -10 
+L -10 -10 
+z
+" style="stroke: #102a38; stroke-width: 1.4; stroke-linejoin: miter"/>
+    </defs>
+    <g clip-path="url(#p39ba790ab8)">
+     <use xlink:href="#mbb796b636c" x="92.793674" y="174.985579" style="fill: #fedc1c; stroke: #102a38; stroke-width: 1.4; stroke-linejoin: miter"/>
+     <use xlink:href="#mbb796b636c" x="199.162587" y="266.848737" style="fill: #fedc1c; stroke: #102a38; stroke-width: 1.4; stroke-linejoin: miter"/>
+    </g>
+   </g>
+   <g id="line2d_7">
+    <path d="M 71.519891 174.985579 
+L 220.43637 174.985579 
+" clip-path="url(#p39ba790ab8)" style="fill: none; stroke: #102a38; stroke-width: 3; stroke-linecap: square"/>
+   </g>
+   <g id="patch_3">
+    <path d="M 60.883 303.594 
+L 60.883 41.784 
+" style="fill: none; stroke: #8fa3ad; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/>
+   </g>
+   <g id="patch_4">
+    <path d="M 60.883 303.594 
+L 305.5315 303.594 
+" style="fill: none; stroke: #8fa3ad; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/>
+   </g>
+   <g id="text_8">
+    <!-- 0 -->
+    <g style="fill: #102a38" transform="translate(220.43637 163.962) scale(0.2 -0.2)">
+     <defs>
+      <path id="Montserrat-Bold-80" d="M 2170 -77 
+Q 1619 -77 1184 195 
+Q 749 467 499 985 
+Q 250 1504 250 2240 
+Q 250 2976 499 3494 
+Q 749 4013 1184 4285 
+Q 1619 4557 2170 4557 
+Q 2726 4557 3158 4285 
+Q 3590 4013 3840 3494 
+Q 4090 2976 4090 2240 
+Q 4090 1504 3840 985 
+Q 3590 467 3158 195 
+Q 2726 -77 2170 -77 
+z
+M 2170 800 
+Q 2432 800 2627 947 
+Q 2822 1094 2934 1414 
+Q 3046 1734 3046 2240 
+Q 3046 2746 2934 3066 
+Q 2822 3386 2627 3533 
+Q 2432 3680 2170 3680 
+Q 1914 3680 1718 3533 
+Q 1523 3386 1411 3066 
+Q 1299 2746 1299 2240 
+Q 1299 1734 1411 1414 
+Q 1523 1094 1718 947 
+Q 1914 800 2170 800 
+z
+" transform="scale(0.015625)"/>
+     </defs>
+     <use xlink:href="#Montserrat-Bold-80"/>
+    </g>
+   </g>
+   <g id="text_9">
+    <!-- Satu garis (OLS) -->
+    <g style="fill: #102a38" transform="translate(60.883 35.784) scale(0.18 -0.18)">
+     <defs>
+      <path id="Montserrat-Bold-2f" d="M 2003 -77 
+Q 1466 -77 973 67 
+Q 480 211 179 442 
+L 531 1222 
+Q 819 1018 1212 886 
+Q 1606 755 2010 755 
+Q 2317 755 2505 816 
+Q 2694 877 2784 985 
+Q 2874 1094 2874 1235 
+Q 2874 1414 2733 1520 
+Q 2592 1626 2361 1693 
+Q 2131 1760 1852 1821 
+Q 1574 1882 1296 1971 
+Q 1018 2061 787 2201 
+Q 557 2342 413 2572 
+Q 269 2803 269 3162 
+Q 269 3546 477 3862 
+Q 685 4179 1104 4368 
+Q 1523 4557 2157 4557 
+Q 2579 4557 2988 4457 
+Q 3398 4358 3712 4160 
+L 3392 3373 
+Q 3078 3552 2764 3638 
+Q 2451 3725 2150 3725 
+Q 1850 3725 1658 3654 
+Q 1466 3584 1382 3472 
+Q 1299 3360 1299 3213 
+Q 1299 3040 1440 2934 
+Q 1581 2829 1811 2765 
+Q 2042 2701 2320 2637 
+Q 2598 2573 2876 2489 
+Q 3155 2406 3385 2265 
+Q 3616 2125 3760 1894 
+Q 3904 1664 3904 1312 
+Q 3904 934 3693 620 
+Q 3482 307 3062 115 
+Q 2643 -77 2003 -77 
+z
+" transform="scale(0.015625)"/>
+      <path id="Montserrat-Bold-3c" d="M 2573 0 
+L 2573 429 
+Q 2458 237 2266 122 
+Q 1978 -51 1523 -51 
+Q 1120 -51 832 86 
+Q 544 224 390 461 
+Q 237 698 237 992 
+Q 237 1299 387 1529 
+Q 538 1760 864 1891 
+Q 1190 2022 1715 2022 
+L 2509 2022 
+Q 2509 2342 2313 2521 
+Q 2118 2701 1715 2701 
+Q 1440 2701 1174 2614 
+Q 909 2528 723 2381 
+L 365 3078 
+Q 646 3277 1043 3385 
+Q 1440 3494 1850 3494 
+Q 2637 3494 3072 3123 
+Q 3507 2752 3507 1965 
+L 3507 0 
+L 2573 0 
+z
+M 2509 1440 
+L 1824 1440 
+Q 1472 1440 1341 1325 
+Q 1210 1210 1210 1037 
+Q 1210 845 1360 733 
+Q 1510 621 1773 621 
+Q 2022 621 2220 739 
+Q 2419 858 2509 1088 
+L 2509 1440 
+z
+" transform="scale(0.015625)"/>
+      <path id="Montserrat-Bold-6e" d="M 1869 -51 
+Q 1261 -51 921 259 
+Q 582 570 582 1184 
+L 582 2675 
+L 51 2675 
+L 51 3443 
+L 582 3443 
+L 582 4205 
+L 1581 4205 
+L 1581 3443 
+L 2438 3443 
+L 2438 2675 
+L 1581 2675 
+L 1581 1197 
+Q 1581 979 1696 860 
+Q 1811 742 2010 742 
+Q 2246 742 2413 870 
+L 2682 166 
+Q 2528 58 2313 3 
+Q 2099 -51 1869 -51 
+z
+" transform="scale(0.015625)"/>
+      <path id="Montserrat-Bold-6f" d="M 1914 -51 
+Q 1485 -51 1149 115 
+Q 813 282 627 624 
+Q 442 966 442 1498 
+L 442 3443 
+L 1440 3443 
+L 1440 1645 
+Q 1440 1216 1622 1014 
+Q 1805 813 2138 813 
+Q 2368 813 2547 912 
+Q 2726 1011 2828 1219 
+Q 2931 1427 2931 1741 
+L 2931 3443 
+L 3930 3443 
+L 3930 0 
+L 2982 0 
+L 2982 403 
+Q 2842 237 2650 134 
+Q 2310 -51 1914 -51 
+z
+" transform="scale(0.015625)"/>
+      <path id="Montserrat-Bold-af" transform="scale(0.015625)"/>
+      <path id="Montserrat-Bold-4f" d="M 2080 -1293 
+Q 1594 -1293 1142 -1174 
+Q 691 -1056 390 -819 
+L 787 -102 
+Q 1005 -282 1341 -387 
+Q 1677 -493 2003 -493 
+Q 2534 -493 2774 -256 
+Q 3014 -19 3014 448 
+L 3014 595 
+Q 2874 442 2694 346 
+Q 2362 166 1926 166 
+Q 1446 166 1059 374 
+Q 672 582 438 956 
+Q 205 1331 205 1830 
+Q 205 2336 438 2710 
+Q 672 3085 1059 3289 
+Q 1446 3494 1926 3494 
+Q 2362 3494 2694 3322 
+Q 2912 3206 3066 3008 
+L 3066 3443 
+L 4013 3443 
+L 4013 576 
+Q 4013 -384 3513 -838 
+Q 3014 -1293 2080 -1293 
+z
+M 2125 986 
+Q 2387 986 2592 1091 
+Q 2797 1197 2912 1389 
+Q 3027 1581 3027 1830 
+Q 3027 2086 2912 2275 
+Q 2797 2464 2592 2569 
+Q 2387 2675 2124 2675 
+Q 1862 2675 1657 2569 
+Q 1453 2464 1334 2275 
+Q 1216 2086 1216 1830 
+Q 1216 1581 1334 1389 
+Q 1453 1197 1657 1091 
+Q 1862 986 2125 986 
+z
+" transform="scale(0.015625)"/>
+      <path id="Montserrat-Bold-6b" d="M 461 0 
+L 461 3443 
+L 1414 3443 
+L 1414 2989 
+Q 1555 3187 1773 3309 
+Q 2112 3494 2598 3494 
+L 2598 2573 
+Q 2534 2579 2483 2582 
+Q 2432 2586 2374 2586 
+Q 1965 2586 1712 2352 
+Q 1459 2118 1459 1626 
+L 1459 0 
+L 461 0 
+z
+" transform="scale(0.015625)"/>
+      <path id="Montserrat-Bold-51" d="M 461 0 
+L 461 3443 
+L 1459 3443 
+L 1459 0 
+L 461 0 
+z
+M 960 3923 
+Q 685 3923 512 4083 
+Q 339 4243 339 4480 
+Q 339 4717 512 4877 
+Q 685 5037 960 5037 
+Q 1235 5037 1408 4886 
+Q 1581 4736 1581 4499 
+Q 1581 4250 1411 4086 
+Q 1242 3923 960 3923 
+z
+" transform="scale(0.015625)"/>
+      <path id="Montserrat-Bold-6c" d="M 1619 -51 
+Q 1178 -51 771 54 
+Q 365 160 128 320 
+L 461 1037 
+Q 698 890 1021 797 
+Q 1344 704 1658 704 
+Q 2003 704 2147 787 
+Q 2291 870 2291 1018 
+Q 2291 1139 2179 1200 
+Q 2067 1261 1881 1293 
+Q 1696 1325 1475 1357 
+Q 1254 1389 1030 1443 
+Q 806 1498 620 1606 
+Q 435 1715 323 1900 
+Q 211 2086 211 2381 
+Q 211 2707 400 2956 
+Q 589 3206 947 3350 
+Q 1306 3494 1805 3494 
+Q 2157 3494 2521 3417 
+Q 2886 3341 3130 3194 
+L 2797 2483 
+Q 2547 2630 2294 2684 
+Q 2042 2739 1805 2739 
+Q 1472 2739 1318 2649 
+Q 1165 2560 1165 2419 
+Q 1165 2291 1277 2227 
+Q 1389 2163 1574 2124 
+Q 1760 2086 1981 2057 
+Q 2202 2029 2426 1971 
+Q 2650 1914 2832 1808 
+Q 3014 1702 3129 1520 
+Q 3245 1338 3245 1043 
+Q 3245 723 3053 476 
+Q 2861 230 2499 89 
+Q 2138 -51 1619 -51 
+z
+" transform="scale(0.015625)"/>
+      <path id="Montserrat-Bold-ca" d="M 1267 -1242 
+Q 883 -659 675 105 
+Q 467 870 467 1754 
+Q 467 2637 675 3408 
+Q 883 4179 1267 4749 
+L 2221 4749 
+Q 1818 4026 1632 3293 
+Q 1446 2560 1446 1754 
+Q 1446 947 1632 214 
+Q 1818 -518 2221 -1242 
+L 1267 -1242 
+z
+" transform="scale(0.015625)"/>
+      <path id="Montserrat-Bold-23" d="M 2707 -77 
+Q 2176 -77 1725 96 
+Q 1274 269 944 582 
+Q 614 896 432 1318 
+Q 250 1741 250 2240 
+Q 250 2739 432 3161 
+Q 614 3584 947 3897 
+Q 1280 4211 1728 4384 
+Q 2176 4557 2701 4557 
+Q 3232 4557 3677 4384 
+Q 4122 4211 4451 3897 
+Q 4781 3584 4966 3165 
+Q 5152 2746 5152 2240 
+Q 5152 1741 4966 1315 
+Q 4781 890 4451 579 
+Q 4122 269 3677 96 
+Q 3232 -77 2707 -77 
+z
+M 2701 806 
+Q 3002 806 3254 908 
+Q 3507 1011 3699 1203 
+Q 3891 1395 3996 1657 
+Q 4102 1920 4102 2240 
+Q 4102 2560 3996 2822 
+Q 3891 3085 3702 3277 
+Q 3514 3469 3258 3571 
+Q 3002 3674 2701 3674 
+Q 2400 3674 2147 3571 
+Q 1894 3469 1702 3277 
+Q 1510 3085 1404 2822 
+Q 1299 2560 1299 2240 
+Q 1299 1926 1404 1660 
+Q 1510 1395 1699 1203 
+Q 1888 1011 2144 908 
+Q 2400 806 2701 806 
+z
+" transform="scale(0.015625)"/>
+      <path id="Montserrat-Bold-1f" d="M 531 0 
+L 531 4480 
+L 1568 4480 
+L 1568 845 
+L 3814 845 
+L 3814 0 
+L 531 0 
+z
+" transform="scale(0.015625)"/>
+      <path id="Montserrat-Bold-cb" d="M 64 -1242 
+Q 480 -518 662 214 
+Q 845 947 845 1754 
+Q 845 2560 662 3293 
+Q 480 4026 64 4749 
+L 1018 4749 
+Q 1414 4179 1619 3408 
+Q 1824 2637 1824 1754 
+Q 1824 870 1619 105 
+Q 1414 -659 1018 -1242 
+L 64 -1242 
+z
+" transform="scale(0.015625)"/>
+     </defs>
+     <use xlink:href="#Montserrat-Bold-2f"/>
+     <use xlink:href="#Montserrat-Bold-3c" transform="translate(63.796875 0)"/>
+     <use xlink:href="#Montserrat-Bold-6e" transform="translate(125.5 0)"/>
+     <use xlink:href="#Montserrat-Bold-6f" transform="translate(169 0)"/>
+     <use xlink:href="#Montserrat-Bold-af" transform="translate(237.703125 0)"/>
+     <use xlink:href="#Montserrat-Bold-4f" transform="translate(266 0)"/>
+     <use xlink:href="#Montserrat-Bold-3c" transform="translate(336 0)"/>
+     <use xlink:href="#Montserrat-Bold-6b" transform="translate(397.703125 0)"/>
+     <use xlink:href="#Montserrat-Bold-51" transform="translate(440.390625 0)"/>
+     <use xlink:href="#Montserrat-Bold-6c" transform="translate(470.484375 0)"/>
+     <use xlink:href="#Montserrat-Bold-af" transform="translate(523.578125 0)"/>
+     <use xlink:href="#Montserrat-Bold-ca" transform="translate(551.875 0)"/>
+     <use xlink:href="#Montserrat-Bold-23" transform="translate(587.578125 0)"/>
+     <use xlink:href="#Montserrat-Bold-1f" transform="translate(671.984375 0)"/>
+     <use xlink:href="#Montserrat-Bold-2f" transform="translate(731.984375 0)"/>
+     <use xlink:href="#Montserrat-Bold-cb" transform="translate(795.78125 0)"/>
+    </g>
+   </g>
+   <g id="line2d_8">
+    <defs>
+     <path id="md28cc30ca6" d="M 0 5.5 
+C 1.458617 5.5 2.857689 4.920485 3.889087 3.889087 
+C 4.920485 2.857689 5.5 1.458617 5.5 0 
+C 5.5 -1.458617 4.920485 -2.857689 3.889087 -3.889087 
+C 2.857689 -4.920485 1.458617 -5.5 0 -5.5 
+C -1.458617 -5.5 -2.857689 -4.920485 -3.889087 -3.889087 
+C -4.920485 -2.857689 -5.5 -1.458617 -5.5 0 
+C -5.5 1.458617 -4.920485 2.857689 -3.889087 3.889087 
+C -2.857689 4.920485 -1.458617 5.5 0 5.5 
+z
+" style="stroke: #0f6f99"/>
+    </defs>
+    <g clip-path="url(#p39ba790ab8)">
+     <use xlink:href="#md28cc30ca6" x="92.793674" y="174.985579" style="fill: #0f6f99; stroke: #0f6f99"/>
+     <use xlink:href="#md28cc30ca6" x="199.162587" y="83.122421" style="fill: #0f6f99; stroke: #0f6f99"/>
+    </g>
+   </g>
+  </g>
+  <g id="axes_2">
+   <g id="patch_5">
+    <path d="M 327.3915 303.594 
+L 572.04 303.594 
+L 572.04 41.784 
+L 327.3915 41.784 
+z
+" style="fill: #ffffff"/>
+   </g>
+   <g id="matplotlib.axis_3">
+    <g id="xtick_3">
+     <g id="line2d_9">
+      <g>
+       <use xlink:href="#m784a056c43" x="359.302174" y="303.594" style="fill: #3d5662; stroke: #3d5662; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_10">
+      <!-- 1 -->
+      <g style="fill: #3d5662" transform="translate(356.234205 327.05) scale(0.17 -0.17)">
+       <use xlink:href="#Montserrat-Regular-81"/>
+      </g>
+     </g>
+    </g>
+    <g id="xtick_4">
+     <g id="line2d_10">
+      <g>
+       <use xlink:href="#m784a056c43" x="465.671087" y="303.594" style="fill: #3d5662; stroke: #3d5662; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_11">
+      <!-- 2 -->
+      <g style="fill: #3d5662" transform="translate(460.843353 327.05) scale(0.17 -0.17)">
+       <use xlink:href="#Montserrat-Regular-82"/>
+      </g>
+     </g>
+    </g>
+    <g id="text_12">
+     <!-- x -->
+     <g style="fill: #102a38" transform="translate(445.176219 351.773) scale(0.17 -0.17)">
+      <use xlink:href="#Montserrat-Regular-76"/>
+     </g>
+    </g>
+   </g>
+   <g id="matplotlib.axis_4">
+    <g id="ytick_4">
+     <g id="line2d_11">
+      <g>
+       <use xlink:href="#m6aeac4d6e7" x="327.3915" y="266.848737" style="fill: #3d5662; stroke: #3d5662; stroke-width: 0.8"/>
+      </g>
+     </g>
+    </g>
+    <g id="ytick_5">
+     <g id="line2d_12">
+      <g>
+       <use xlink:href="#m6aeac4d6e7" x="327.3915" y="174.985579" style="fill: #3d5662; stroke: #3d5662; stroke-width: 0.8"/>
+      </g>
+     </g>
+    </g>
+    <g id="ytick_6">
+     <g id="line2d_13">
+      <g>
+       <use xlink:href="#m6aeac4d6e7" x="327.3915" y="83.122421" style="fill: #3d5662; stroke: #3d5662; stroke-width: 0.8"/>
+      </g>
+     </g>
+    </g>
+   </g>
+   <g id="line2d_14">
+    <g clip-path="url(#pe111918a36)">
+     <use xlink:href="#mbb796b636c" x="359.302174" y="174.985579" style="fill: #fedc1c; stroke: #102a38; stroke-width: 1.4; stroke-linejoin: miter"/>
+     <use xlink:href="#mbb796b636c" x="465.671087" y="266.848737" style="fill: #fedc1c; stroke: #102a38; stroke-width: 1.4; stroke-linejoin: miter"/>
+    </g>
+   </g>
+   <g id="line2d_15">
+    <path d="M 359.302174 174.985579 
+L 465.671087 83.122421 
+" clip-path="url(#pe111918a36)" style="fill: none; stroke: #0f6f99; stroke-width: 3.5; stroke-linecap: square"/>
+   </g>
+   <g id="line2d_16">
+    <path d="M 359.302174 174.985579 
+L 465.671087 266.848737 
+" clip-path="url(#pe111918a36)" style="fill: none; stroke: #a87800; stroke-width: 3.5; stroke-linecap: square"/>
+   </g>
+   <g id="patch_6">
+    <path d="M 327.3915 303.594 
+L 327.3915 41.784 
+" style="fill: none; stroke: #8fa3ad; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/>
+   </g>
+   <g id="patch_7">
+    <path d="M 327.3915 303.594 
+L 572.04 303.594 
+" style="fill: none; stroke: #8fa3ad; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/>
+   </g>
+   <g id="text_13">
+    <!-- barat +1 -->
+    <g style="fill: #102a38" transform="translate(482.690113 89.552842) scale(0.16 -0.16)">
+     <defs>
+      <path id="Montserrat-Bold-44" d="M 2496 -51 
+Q 2042 -51 1715 141 
+Q 1542 243 1414 397 
+L 1414 0 
+L 461 0 
+L 461 4749 
+L 1459 4749 
+L 1459 3078 
+Q 1581 3213 1734 3302 
+Q 2061 3494 2496 3494 
+Q 2982 3494 3369 3276 
+Q 3757 3059 3984 2662 
+Q 4211 2266 4211 1722 
+Q 4211 1184 3984 787 
+Q 3757 390 3369 169 
+Q 2982 -51 2496 -51 
+z
+M 2323 768 
+Q 2573 768 2768 883 
+Q 2963 998 3081 1212 
+Q 3200 1427 3200 1722 
+Q 3200 2022 3081 2233 
+Q 2963 2445 2768 2560 
+Q 2573 2675 2323 2675 
+Q 2074 2675 1875 2560 
+Q 1677 2445 1561 2233 
+Q 1446 2022 1446 1722 
+Q 1446 1427 1561 1212 
+Q 1677 998 1875 883 
+Q 2074 768 2323 768 
+z
+" transform="scale(0.015625)"/>
+      <path id="Montserrat-Bold-ef" d="M 1504 762 
+L 1504 1850 
+L 397 1850 
+L 397 2630 
+L 1504 2630 
+L 1504 3718 
+L 2330 3718 
+L 2330 2630 
+L 3443 2630 
+L 3443 1850 
+L 2330 1850 
+L 2330 762 
+L 1504 762 
+z
+" transform="scale(0.015625)"/>
+      <path id="Montserrat-Bold-81" d="M 941 0 
+L 941 3648 
+L 45 3648 
+L 45 4480 
+L 1978 4480 
+L 1978 0 
+L 941 0 
+z
+" transform="scale(0.015625)"/>
+     </defs>
+     <use xlink:href="#Montserrat-Bold-44"/>
+     <use xlink:href="#Montserrat-Bold-3c" transform="translate(68.09375 0)"/>
+     <use xlink:href="#Montserrat-Bold-6b" transform="translate(129.796875 0)"/>
+     <use xlink:href="#Montserrat-Bold-3c" transform="translate(168.984375 0)"/>
+     <use xlink:href="#Montserrat-Bold-6e" transform="translate(230.6875 0)"/>
+     <use xlink:href="#Montserrat-Bold-af" transform="translate(274.1875 0)"/>
+     <use xlink:href="#Montserrat-Bold-ef" transform="translate(302.484375 0)"/>
+     <use xlink:href="#Montserrat-Bold-81" transform="translate(360.296875 0)"/>
+    </g>
+   </g>
+   <g id="text_14">
+    <!-- timur −1 -->
+    <g style="fill: #102a38" transform="translate(482.690113 272.360526) scale(0.16 -0.16)">
+     <defs>
+      <path id="Montserrat-Bold-5d" d="M 461 0 
+L 461 3443 
+L 1414 3443 
+L 1414 3046 
+Q 1555 3206 1747 3315 
+Q 2074 3494 2496 3494 
+Q 2970 3494 3328 3258 
+Q 3514 3130 3629 2931 
+Q 3782 3123 4000 3258 
+Q 4378 3494 4870 3494 
+Q 5280 3494 5597 3331 
+Q 5914 3168 6096 2832 
+Q 6278 2496 6278 1971 
+L 6278 0 
+L 5280 0 
+L 5280 1818 
+Q 5280 2234 5107 2432 
+Q 4934 2630 4621 2630 
+Q 4403 2630 4230 2531 
+Q 4058 2432 3962 2233 
+Q 3866 2035 3866 1728 
+L 3866 0 
+L 2867 0 
+L 2867 1818 
+Q 2867 2234 2697 2432 
+Q 2528 2630 2214 2630 
+Q 1997 2630 1824 2531 
+Q 1651 2432 1555 2233 
+Q 1459 2035 1459 1728 
+L 1459 0 
+L 461 0 
+z
+" transform="scale(0.015625)"/>
+      <path id="Montserrat-Bold-f0" d="M 397 1850 
+L 397 2630 
+L 3443 2630 
+L 3443 1850 
+L 397 1850 
+z
+" transform="scale(0.015625)"/>
+     </defs>
+     <use xlink:href="#Montserrat-Bold-6e"/>
+     <use xlink:href="#Montserrat-Bold-51" transform="translate(43.5 0)"/>
+     <use xlink:href="#Montserrat-Bold-5d" transform="translate(73.59375 0)"/>
+     <use xlink:href="#Montserrat-Bold-6f" transform="translate(178.5 0)"/>
+     <use xlink:href="#Montserrat-Bold-6b" transform="translate(247.203125 0)"/>
+     <use xlink:href="#Montserrat-Bold-af" transform="translate(290.296875 0)"/>
+     <use xlink:href="#Montserrat-Bold-f0" transform="translate(318.59375 0)"/>
+     <use xlink:href="#Montserrat-Bold-81" transform="translate(376.40625 0)"/>
+    </g>
+   </g>
+   <g id="text_15">
+    <!-- Per wilayah (GWR) -->
+    <g style="fill: #102a38" transform="translate(327.3915 35.784) scale(0.18 -0.18)">
+     <defs>
+      <path id="Montserrat-Bold-2b" d="M 531 0 
+L 531 4480 
+L 2470 4480 
+Q 3072 4480 3507 4285 
+Q 3942 4090 4179 3725 
+Q 4416 3360 4416 2854 
+Q 4416 2355 4179 1990 
+Q 3942 1626 3507 1430 
+Q 3072 1235 2470 1235 
+L 1568 1235 
+L 1568 0 
+L 531 0 
+z
+M 1568 2080 
+L 2413 2080 
+Q 2893 2080 3129 2285 
+Q 3366 2490 3366 2854 
+Q 3366 3226 3129 3430 
+Q 2893 3635 2413 3635 
+L 1568 3635 
+L 1568 2080 
+z
+" transform="scale(0.015625)"/>
+      <path id="Montserrat-Bold-49" d="M 2170 -51 
+Q 1581 -51 1136 179 
+Q 691 410 448 810 
+Q 205 1210 205 1722 
+Q 205 2240 445 2640 
+Q 685 3040 1101 3267 
+Q 1517 3494 2042 3494 
+Q 2547 3494 2953 3280 
+Q 3360 3066 3597 2666 
+Q 3834 2266 3834 1709 
+Q 3834 1651 3827 1577 
+Q 3821 1504 3814 1440 
+L 1210 1440 
+Q 1242 1306 1312 1190 
+Q 1434 973 1661 861 
+Q 1888 749 2195 749 
+Q 2470 749 2678 832 
+Q 2886 915 3059 1082 
+L 3590 506 
+Q 3354 237 2995 93 
+Q 2637 -51 2170 -51 
+z
+M 1197 2022 
+L 2893 2022 
+Q 2867 2182 2797 2317 
+Q 2688 2515 2496 2627 
+Q 2304 2739 2048 2739 
+Q 1792 2739 1597 2627 
+Q 1402 2515 1293 2317 
+Q 1222 2182 1197 2022 
+z
+" transform="scale(0.015625)"/>
+      <path id="Montserrat-Bold-75" d="M 1248 0 
+L 6 3443 
+L 947 3443 
+L 1760 1114 
+L 2605 3443 
+L 3450 3443 
+L 4269 1114 
+L 5107 3443 
+L 5990 3443 
+L 4742 0 
+L 3776 0 
+L 3008 2138 
+L 2208 0 
+L 1248 0 
+z
+" transform="scale(0.015625)"/>
+      <path id="Montserrat-Bold-5c" d="M 461 0 
+L 461 4749 
+L 1459 4749 
+L 1459 0 
+L 461 0 
+z
+" transform="scale(0.015625)"/>
+      <path id="Montserrat-Bold-77" d="M 896 -1293 
+Q 627 -1293 364 -1209 
+Q 102 -1126 -64 -979 
+L 301 -269 
+Q 416 -371 566 -428 
+Q 717 -486 864 -486 
+Q 1075 -486 1200 -387 
+Q 1325 -288 1427 -58 
+L 1440 -26 
+L -51 3443 
+L 979 3443 
+L 1946 1107 
+L 2918 3443 
+L 3878 3443 
+L 2323 -211 
+Q 2157 -627 1942 -864 
+Q 1728 -1101 1469 -1197 
+Q 1210 -1293 896 -1293 
+z
+" transform="scale(0.015625)"/>
+      <path id="Montserrat-Bold-50" d="M 461 0 
+L 461 4749 
+L 1459 4749 
+L 1459 3078 
+Q 1594 3213 1766 3309 
+Q 2112 3494 2554 3494 
+Q 2963 3494 3286 3331 
+Q 3610 3168 3795 2832 
+Q 3981 2496 3981 1971 
+L 3981 0 
+L 2982 0 
+L 2982 1818 
+Q 2982 2234 2800 2432 
+Q 2618 2630 2285 2630 
+Q 2048 2630 1859 2531 
+Q 1670 2432 1564 2227 
+Q 1459 2022 1459 1702 
+L 1459 0 
+L 461 0 
+z
+" transform="scale(0.015625)"/>
+      <path id="Montserrat-Bold-15" d="M 2694 -77 
+Q 2163 -77 1718 92 
+Q 1274 262 944 576 
+Q 614 890 432 1312 
+Q 250 1734 250 2240 
+Q 250 2746 432 3168 
+Q 614 3590 947 3904 
+Q 1280 4218 1728 4387 
+Q 2176 4557 2714 4557 
+Q 3309 4557 3785 4358 
+Q 4262 4160 4589 3782 
+L 3923 3168 
+Q 3680 3424 3392 3549 
+Q 3104 3674 2765 3674 
+Q 2438 3674 2169 3571 
+Q 1901 3469 1705 3277 
+Q 1510 3085 1404 2822 
+Q 1299 2560 1299 2240 
+Q 1299 1926 1404 1664 
+Q 1510 1402 1705 1206 
+Q 1901 1011 2166 908 
+Q 2432 806 2752 806 
+Q 3059 806 3354 909 
+Q 3456 941 3558 992 
+L 3558 2310 
+L 4506 2310 
+L 4506 493 
+Q 4141 218 3657 70 
+Q 3174 -77 2694 -77 
+z
+" transform="scale(0.015625)"/>
+      <path id="Montserrat-Bold-37" d="M 1606 0 
+L 141 4480 
+L 1216 4480 
+L 2227 1331 
+L 3283 4480 
+L 4243 4480 
+L 5267 1306 
+L 6310 4480 
+L 7302 4480 
+L 5837 0 
+L 4723 0 
+L 3738 3034 
+L 2720 0 
+L 1606 0 
+z
+" transform="scale(0.015625)"/>
+      <path id="Montserrat-Bold-2e" d="M 531 0 
+L 531 4480 
+L 2445 4480 
+Q 3379 4480 3897 4048 
+Q 4416 3616 4416 2854 
+Q 4416 2355 4179 1993 
+Q 3942 1632 3507 1440 
+Q 3501 1440 3501 1434 
+L 4499 0 
+L 3379 0 
+L 2522 1248 
+Q 2496 1248 2470 1248 
+L 1568 1248 
+L 1568 0 
+L 531 0 
+z
+M 1568 2074 
+L 2413 2074 
+Q 2893 2074 3129 2282 
+Q 3366 2490 3366 2854 
+Q 3366 3226 3129 3430 
+Q 2893 3635 2413 3635 
+L 1568 3635 
+L 1568 2074 
+z
+" transform="scale(0.015625)"/>
+     </defs>
+     <use xlink:href="#Montserrat-Bold-2b"/>
+     <use xlink:href="#Montserrat-Bold-49" transform="translate(72.109375 0)"/>
+     <use xlink:href="#Montserrat-Bold-6b" transform="translate(135.203125 0)"/>
+     <use xlink:href="#Montserrat-Bold-af" transform="translate(178.296875 0)"/>
+     <use xlink:href="#Montserrat-Bold-75" transform="translate(206.59375 0)"/>
+     <use xlink:href="#Montserrat-Bold-51" transform="translate(300.296875 0)"/>
+     <use xlink:href="#Montserrat-Bold-5c" transform="translate(330.390625 0)"/>
+     <use xlink:href="#Montserrat-Bold-3c" transform="translate(360.484375 0)"/>
+     <use xlink:href="#Montserrat-Bold-77" transform="translate(421.28125 0)"/>
+     <use xlink:href="#Montserrat-Bold-3c" transform="translate(478.875 0)"/>
+     <use xlink:href="#Montserrat-Bold-50" transform="translate(540.578125 0)"/>
+     <use xlink:href="#Montserrat-Bold-af" transform="translate(609.671875 0)"/>
+     <use xlink:href="#Montserrat-Bold-ca" transform="translate(637.96875 0)"/>
+     <use xlink:href="#Montserrat-Bold-15" transform="translate(673.671875 0)"/>
+     <use xlink:href="#Montserrat-Bold-37" transform="translate(750.765625 0)"/>
+     <use xlink:href="#Montserrat-Bold-2e" transform="translate(865.5625 0)"/>
+     <use xlink:href="#Montserrat-Bold-cb" transform="translate(939.0625 0)"/>
+    </g>
+   </g>
+   <g id="line2d_17">
+    <g clip-path="url(#pe111918a36)">
+     <use xlink:href="#md28cc30ca6" x="359.302174" y="174.985579" style="fill: #0f6f99; stroke: #0f6f99"/>
+     <use xlink:href="#md28cc30ca6" x="465.671087" y="83.122421" style="fill: #0f6f99; stroke: #0f6f99"/>
+    </g>
+   </g>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="p39ba790ab8">
+   <rect x="60.883" y="41.784" width="244.6485" height="261.81"/>
+  </clipPath>
+  <clipPath id="pe111918a36">
+   <rect x="327.3915" y="41.784" width="244.6485" height="261.81"/>
+  </clipPath>
+ </defs>
+</svg>
