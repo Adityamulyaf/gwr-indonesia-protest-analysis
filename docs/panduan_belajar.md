@@ -3,6 +3,7 @@
 **Cara membaca**
 
 - Setiap bab berisi: pertanyaan yang dijawab, yang dipelajari, cara mengerjakan, alasan pilihan, dan letaknya di proyek.
+- Bab 2 sampai 8 punya bagian **Tanya jawab** di akhir, berisi pertanyaan yang muncul saat belajar.
 - Kode dapat dijalankan berurutan di satu notebook (kernel **Python (.venv gwr)**, notebook disimpan di folder `notebooks/`). Ketik ulang, jangan salin-tempel. Ubah angkanya dan lihat apa yang terjadi.
 - Tanda **[tercatat]** berarti alasannya tertulis di laporan atau dokumen proyek. Tanda **[umum]** berarti alasan metodologis umum yang saya tambahkan, bukan catatan keputusan kelompok. Saat ditanya dosen, pahami dulu dan sepakati dengan kelompok.
 
@@ -131,6 +132,22 @@ Perhatikan: 4.661 adalah jumlah **sebelum** syarat presisi. Setelah aturan aloka
 
 **Latihan:** hitung berapa persen *Riots* yang berupa *Violent demonstration*.
 
+### Tanya jawab
+
+**Apa maksud ambang `geo_precision` = 1?**
+
+Kode ACLED untuk seberapa yakin letak kejadian. Ambang 1 berarti hanya kode 1 yang boleh masuk Y utama. Ini kode, bukan jarak dalam km.
+
+| Kode | Artinya | Jumlah dari 4.661 | Masuk Y utama |
+| --- | --- | --- | --- |
+| 1 | Lokasi spesifik, misalnya kota atau desa | 4.582 | 4.526 |
+| 2 | Sekitar lokasi atau bagian wilayah | 64 | 0 |
+| 3 | Hanya wilayah luas, misalnya provinsi | 15 | 0 |
+
+Kejadian berkode 3 tetap diberi satu titik koordinat. Kalau yang diketahui hanya "Jawa Timur" dan titiknya diletakkan di Surabaya, spatial join akan menghitungnya sebagai protes Surabaya, padahal belum tentu.
+
+Presisi 1 adalah syarat perlu, tetapi belum cukup: 56 kejadian berkode 1 tetap tidak masuk karena label atau titiknya bermasalah. Presisi 1 juga bukan alamat persis, karena 347 kejadian Jakarta Pusat tercatat dengan lokasi yang sama.
+
 ---
 
 ## Bab 3. Dari titik ke kabupaten: spatial join
@@ -174,6 +191,62 @@ Versi sederhana ini menerima semua titik di dalam poligon. Proyek memakai versi 
 
 **Di proyek:** `src/protest_analysis/spatial/allocate.py`, `docs/spatial_allocation.md`, `docs/boundaries.md`.
 
+### Tanya jawab
+
+**Apa itu CRS dan dapat dari mana?**
+
+CRS (*Coordinate Reference System*) adalah aturan membaca angka koordinat. Tanpa CRS, angka koordinat seperti "harga 50" tanpa tahu rupiah atau dolar. EPSG adalah daftar nomor baku CRS, bisa dicari di [epsg.io](https://epsg.io).
+
+| CRS | Satuan | Titik Surakarta di ACLED | Dipakai untuk |
+| --- | --- | --- | --- |
+| EPSG:4326 | derajat (bujur, lintang) | (110,832; −7,5561) | Posisi, spatial join, peta |
+| EPSG:6933 | meter | (10.693.767; −961.239) | Luas, titik wakil, KNN |
+
+- Batas BIG sudah membawa CRS 4326. CSV ACLED hanya angka, jadi kita yang memberi tahu: `crs="EPSG:4326"`.
+- 6933 kita pilih karena menjaga luas. Mengubahnya cukup `.to_crs(6933)`, dan tempatnya tetap sama.
+- Urutannya selalu (bujur, lintang). Kedua data yang digabung harus ber-CRS sama.
+
+```python
+kota = g[g.bps_kabkota == "3372"]
+print("luas dalam derajat persegi:", round(kota.area.iloc[0], 4))             # tidak bermakna
+print("luas dalam km2:", round(kota.to_crs(6933).area.iloc[0] / 1e6, 1))      # 46,7
+```
+
+**Apa isi data BIG?**
+
+Batas wilayah resmi, bukan data protes atau ekonomi. Mentahnya 548 bentuk. Setiap bentuk punya keterangan (nama, provinsi, kode PUM, luas) dan geometri berupa titik-titik batas. Sebanyak 520 bentuk digabung menjadi 514 wilayah, dan 28 dipisahkan karena identitasnya belum pasti. Kode BPS di data mentah kosong, jadi dicocokkan lewat kode PUM: `33.72` menjadi `3372`.
+
+**Satu MultiPolygon itu satu kabupaten/kota?**
+
+Ya, setelah diolah: 1 baris = 1 kabupaten/kota = 1 MultiPolygon. MultiPolygon adalah kumpulan Polygon yang dianggap satu wilayah, misalnya kabupaten berpulau-pulau. Dari 514 wilayah, 264 punya lebih dari satu bagian. Di data mentah, satu kabupaten bisa terpecah menjadi beberapa bentuk.
+
+**Apa maksud empat kebijakan?**
+
+Setiap kejadian punya dua petunjuk: titik dan label. Empat kebijakan adalah empat tingkat kelonggaran menerima kejadian. Tiap tingkat menerima semua dari tingkat sebelumnya.
+
+| Tingkat | Tambahan yang diterima | Contoh | Tambahan | Total |
+| --- | --- | --- | --- | --- |
+| `conservative` | Titik dan label cocok tanpa keraguan | Makassar, hanya ada satu | | 3.343 |
+| `ambiguity_resolved` | Label ambigu diselesaikan oleh titik | "Bandung": 85 ke Kota, 8 ke Kabupaten | 836 | 4.179 |
+| **`enhanced`** | Alias terverifikasi | "Central Jakarta" = Jakarta Pusat | 347 | **4.526** |
+| `permissive` | Yang meragukan | Presisi 2 atau 3 (74), label tidak dikenali (29), label bertentangan (7), label ambigu (1) | 111 | 4.637 |
+| Tidak diterima | | "Jakarta - Unspecified" (18), di luar poligon (6) | 24 | 4.661 |
+
+Dua tingkat pertama membuat Jakarta Pusat nol protes. `permissive` menerima lokasi yang kurang pasti. `enhanced` berada di antaranya.
+
+Kelemahannya, alias yang diverifikasi hanya Jakarta Pusat. Nama Inggris lain, misalnya "North Central Timor", masih masuk kelompok meragukan.
+
+**Kenapa ACLED dan BPS harus disinkronkan?**
+
+Supaya Y dan X di setiap baris berasal dari wilayah yang sama. Kalau protes Kota Bandung dipasangkan dengan RLS Kabupaten Bandung, model belajar hubungan yang salah tanpa ada pesan error.
+
+```text
+ACLED (titik) --jatuh di poligon--> BIG (bentuk + kode BPS) --kode sama--> BPS (X)
+                                                            --kode sama--> Dukcapil (penduduk)
+```
+
+BIG menjadi jembatan: titik ACLED tidak punya kode BPS, tetapi poligonnya punya. Nama tidak dipakai karena bahasanya bisa berbeda (Central Jakarta), bisa dipakai dua wilayah (Bandung), bisa berubah (North Mamuju menjadi Pasangkayu), dan ejaannya bisa berbeda.
+
 ---
 
 ## Bab 4. Menentukan Y
@@ -210,6 +283,179 @@ Hitung dengan tangan untuk Surakarta: $33 / 589.242 \times 100.000 = 5{,}60$, la
 **Kelemahannya:** laju di daerah berpenduduk kecil mudah melonjak karena satu dua kejadian. Log mengurangi kemiringan, tetapi tidak menjamin residual normal.
 
 **Di proyek:** `scripts/build_analysis_dataset.py`.
+
+### Tanya jawab
+
+**Apa arti simbol-simbolnya?**
+
+| Simbol | Artinya | Surakarta | Nama kolom |
+| --- | --- | --- | --- |
+| $i$ | Penanda wilayah, 1 sampai 514 | Surakarta | |
+| $Y_i$ (besar) | Jumlah kejadian protes | 33 | `y` |
+| $P_i$ | Jumlah penduduk | 589.242 | `penduduk` |
+| $\text{laju}_i$ | Kejadian per 100 ribu penduduk | 5,60 | `laju_per_100rb` |
+| $y_i$ (kecil) | Target model | 1,887 | `log_laju` |
+
+Hati-hati: kolom bernama `y` berisi $Y_i$ besar. Target model ada di `log_laju`.
+
+**Apa maksud laju?**
+
+Jumlah protes dibandingkan jumlah penduduk. Contoh buatan:
+
+| | Kota A | Kota B |
+| --- | --- | --- |
+| Jumlah protes | 50 | 20 |
+| Penduduk | 5.000.000 | 200.000 |
+| Laju per 100 ribu | 1 | **10** |
+
+Laju di sini bukan kecepatan, bukan per tahun (periodenya sekitar 13 bulan), bukan jumlah peserta, dan bukan peluang seseorang ikut protes. Di wilayah berpenduduk 25 ribu, satu kejadian saja sudah menghasilkan laju 4.
+
+**Kenapa ln?**
+
+Karena laju sangat timpang, dan OLS mengkuadratkan kesalahan. Wilayah yang meleset 20 menyumbang 400, sedangkan yang meleset 1 hanya menyumbang 1. Logaritma merapatkan angka besar tanpa mengubah urutan:
+
+| Laju | $\ln(1+\text{laju})$ |
+| --- | --- |
+| 0 | 0 |
+| 0,76 (median) | 0,57 |
+| 2,04 (rata-rata) | 1,11 |
+| 5,60 (Surakarta) | 1,89 |
+| 32,82 (Jakarta Pusat) | 3,52 |
+
+Sebelumnya Jakarta Pusat 43 kali median, sesudahnya sekitar 6 kali. Kemencengan turun dari 3,79 menjadi 1,11, jadi masih miring.
+
+**Kenapa ditambah 1?**
+
+$$
+\ln(0) \text{ tidak terdefinisi}, \qquad \ln(1+0) = \ln(1) = 0
+$$
+
+Ada 108 wilayah bernilai nol. Dengan tambah 1, nol tetap nol dan wilayahnya tidak dibuang. Angka 1 adalah pilihan, dan hasil bisa sedikit berubah kalau diganti.
+
+**Kalau protesnya 0, apakah bisa dibagi penduduk?**
+
+Bisa. Nol dibagi angka selain nol hasilnya nol. Yang tidak boleh adalah dibagi nol.
+
+$$
+\frac{0}{96.812} = 0 \;\text{ (boleh)}, \qquad \frac{96.812}{0} \;\text{ (tidak terdefinisi)}
+$$
+
+Untuk Kab. Simeulue dengan 0 protes:
+
+$$
+\text{laju} = \frac{100.000 \times 0}{96.812} = 0, \qquad y = \ln(1+0) = 0
+$$
+
+Penduduk terkecil adalah Kab. Supiori (27.965), jadi tidak ada pembagian dengan nol. Nilai 0 berarti tidak ada kejadian yang tercatat dan teralokasi, belum tentu tidak ada protes.
+
+**Apa itu Poisson?**
+
+Distribusi untuk data jumlah kejadian (0, 1, 2, ...). Regresi Poisson menebak jumlah itu dari X, dengan syarat:
+
+$$
+\text{varians} = \text{rata-rata}
+$$
+
+Data kita jauh lebih menyebar: rata-rata 8,8 dan varians 436,7, sebelum X dan penduduk diperhitungkan.
+
+**10,21 dari mana?**
+
+Dari dispersi Pearson, yaitu seberapa besar penyimpangan data dibanding yang diizinkan Poisson.
+
+$$
+\text{dispersi} = \frac{1}{n-p}\sum_{i=1}^{n}\frac{(Y_i-\hat\mu_i)^2}{\hat\mu_i}
+$$
+
+$\hat\mu_i$ adalah jumlah protes tebakan Poisson, $n = 514$ wilayah, dan $p = 8$ parameter (7 X dan intersep).
+
+Langkah 1: jalankan regresi Poisson dengan 7 X dan *offset* $\ln(P_i)$.
+
+Langkah 2: hitung penyimpangan tiap wilayah. Surakarta, asli 33 dan tebakan 11,14:
+
+$$
+\frac{(33-11{,}14)^2}{11{,}14} \approx 42{,}9
+$$
+
+Langkah 3: jumlahkan semua wilayah, hasilnya 5.168,3.
+
+Langkah 4: bagi derajat bebas.
+
+$$
+\frac{5.168{,}3}{514-8} = \frac{5.168{,}3}{506} = 10{,}21
+$$
+
+| Dispersi | Artinya |
+| --- | --- |
+| Sekitar 1 | Poisson cocok |
+| Jauh di atas 1 | Overdispersi, galat baku Poisson terlalu kecil |
+| Di bawah 1 | Data kurang menyebar |
+
+Jakarta Pusat menyumbang paling besar (1.132,5). Kalau sumbangannya dikeluarkan dari jumlahan, dispersinya masih sekitar 8 (hitungan kasar, model tidak dijalankan ulang). Tanpa X, dispersinya 33,37. Kodenya ada di akhir Bab 5, karena memerlukan X. Nilai proyek ada di `results/tables/05_dispersion.csv`.
+
+**Kalau diringkas satu paragraf, kenapa Poisson tidak cocok?**
+
+Poisson tidak cocok karena dispersinya sangat besar, yaitu 10,21, padahal idealnya sekitar 1. Poisson mensyaratkan varians sama dengan rata-rata, sedangkan jumlah protes kita menyebar sekitar 10 kali lebih besar dari yang diizinkan, bahkan setelah 7 X dan jumlah penduduk diperhitungkan. Akibatnya galat baku Poisson terlalu kecil, sehingga variabel bisa terlihat signifikan padahal belum tentu. Karena itu kami memakai ln(1 + laju) untuk OLS dan GWR, lalu memakai Negative Binomial sebagai uji ketahanan.
+
+Yang terlalu besar adalah **sebarannya**, bukan jumlah protesnya. Data dengan angka besar tetap bisa cocok dengan Poisson kalau variansnya sebanding dengan rata-ratanya.
+
+**Varians itu apa dan dipengaruhi apa?**
+
+Varians mengukur seberapa jauh data menyebar dari rata-ratanya:
+
+$$
+s^2 = \frac{1}{n-1}\sum_{i=1}^{n}(Y_i-\bar Y)^2
+$$
+
+Contoh buatan, keduanya punya rata-rata 5:
+
+| Data | Selisih dari rata-rata | Dikuadratkan | Jumlah | Varians (dibagi $3-1$) |
+| --- | --- | --- | --- | --- |
+| 4, 5, 6 | −1, 0, 1 | 1, 0, 1 | 2 | 1 |
+| 0, 0, 15 | −5, −5, 10 | 25, 25, 100 | 150 | 75 |
+
+Yang memengaruhi:
+
+- **Jarak dari rata-rata.** Makin jauh, makin besar.
+- **Nilai ekstrem.** Selisihnya dikuadratkan, jadi satu nilai yang sangat jauh berpengaruh besar.
+- **Satuan.** Kalau semua angka dikali 10, variansnya dikali 100.
+
+Menambah angka yang sama ke semua data tidak mengubah varians. Jumlah data juga tidak otomatis memperbesarnya, karena sudah dibagi $n-1$.
+
+Di data kita, rata-rata 8,8 dan varians 436,7 (simpangan baku $\sqrt{436{,}7} \approx 20{,}9$). Jakarta Pusat sendiri menyumbang sekitar 51% dari jumlah kuadrat selisih:
+
+$$
+\frac{(347-8{,}8)^2}{436{,}7 \times 513} \approx 0{,}51
+$$
+
+Kalau Jakarta Pusat dikeluarkan, variansnya 213,7 dengan rata-rata 8,1, jadi masih jauh lebih besar dari rata-ratanya. Perbandingan ini belum memperhitungkan X dan penduduk. Yang sudah memperhitungkannya adalah dispersi 10,21.
+
+**Kenapa Jakarta Pusat menyumbang 51%? Selisih apa?**
+
+Selisih antara jumlah protes wilayah itu dan rata-rata 514 wilayah (8,8). Selisih ini dikuadratkan, lalu dijumlahkan untuk semua wilayah. Totalnya sekitar 224.011.
+
+| Wilayah | Protes | Selisih dari 8,8 | Selisih kuadrat | Porsi dari total |
+| --- | --- | --- | --- | --- |
+| Kota Adm. Jakarta Pusat | 347 | 338,2 | 114.375,6 | 51,06% |
+| Kota Makassar | 130 | 121,2 | 14.688,1 | 6,56% |
+| Kota Adm. Jakarta Selatan | 124 | 115,2 | 13.269,8 | 5,92% |
+| Kab. Simeulue | 0 | −8,8 | 77,5 | 0,03% |
+| Kota Surakarta | 33 | 24,2 | 585,4 | 0,26% |
+
+$$
+rac{(347-8{,}8)^2}{224.011} pprox 0{,}51
+$$
+
+Jakarta Pusat hanya 1 dari 514 wilayah dan memuat sekitar 7,7% kejadian (347 dari 4.526), tetapi porsinya 51% karena selisihnya dikuadratkan. Selisih yang 10 kali lebih besar berpengaruh 100 kali lebih besar.
+
+**8,8 dari mana?**
+
+Rata-rata jumlah protes per kabupaten/kota, yaitu total kejadian dibagi jumlah wilayah:
+
+$$
+\bar Y = \frac{\sum_i Y_i}{n} = \frac{4.526}{514} \approx 8{,}805
+$$
+
+108 wilayah bernilai nol ikut dihitung. Mediannya hanya 3, karena beberapa wilayah yang sangat tinggi menarik rata-rata ke atas. Angka ini adalah jumlah kejadian, berbeda dari rata-rata laju (2,04 per 100 ribu).
 
 ---
 
@@ -257,6 +503,48 @@ print(D.shape)
 ```
 
 **Di proyek:** `research/variable_selection/README.md`, `src/protest_analysis/config.py`.
+
+### Tanya jawab
+
+**Data X diambil dari mana?**
+
+Lengkapnya di [sumber_data.md](sumber_data.md). Lima dari tujuh X berasal dari BPS WebAPI: `p_miskin` (tabel 621), `tpt` (2824), `rls` (415), `log_pengeluaran` (416), dan `p_muda` (2790). `log_kepadatan` dari Dukcapil dan BIG, `ibukota_prov` dari daftar kelompok.
+
+**Bagaimana tahu nomor tabel BPS?**
+
+Lewat katalog API: topik, lalu nomor tabel, lalu kode tahun, lalu data. Awalan alamatnya `https://webapi.bps.go.id/v1/api/list/`, akhirannya `/key/{kunci}/`.
+
+| Mau tahu | Bagian tengah alamat | Contoh hasil |
+| --- | --- | --- |
+| Topik | `model/subject/lang/ind/domain/0000` | 23 = Kemiskinan dan Ketimpangan |
+| Tabel dalam topik | `model/var/lang/ind/domain/0000/subject/23` | 621 = Persentase Penduduk Miskin |
+| Kode tahun | `model/th/lang/ind/domain/0000/var/621` | 124 = 2024 (kode + 1900) |
+| Kategori | `model/turvar/lang/ind/domain/0000/var/2824` | 585 = Jumlah |
+| Wilayah | `model/vervar/lang/ind/domain/0000/var/621` | 1101 = Simeulue |
+| Data | `model/data/lang/ind/domain/0000/var/621/th/124` | Semua angka |
+
+Katalog berisi 10 baris per halaman. Tambahkan `/page/2` sebelum `/key/` untuk halaman berikutnya. Angka ada di `datacontent`, dengan kunci gabungan:
+
+```text
+3372    621     0          124     0            -> 8,31 (kemiskinan Surakarta 2024)
+wilayah tabel   kategori   tahun   turunan tahun
+```
+
+**Kunci API itu apa?**
+
+Kode rahasia yang dipakai BPS untuk mengenali peminta data, seperti kartu anggota perpustakaan. Daftar gratis di [webapi.bps.go.id/developer](https://webapi.bps.go.id/developer/), lalu simpan di `.env` sebagai `BPS_API_KEY=...`. Di alamat, yang ditulis adalah kodenya, bukan tulisan `BPS_API_KEY`. Jangan dibagikan atau diunggah ke GitHub.
+
+**Kode dispersi Poisson (lanjutan Bab 4)**
+
+```python
+import statsmodels.api as sm
+
+pois = sm.GLM(g.y.to_numpy(), D, family=sm.families.Poisson(),
+              offset=np.log(g.penduduk.to_numpy())).fit()
+bagian = (g.y.to_numpy() - pois.mu) ** 2 / pois.mu
+print("jumlah penyimpangan", round(bagian.sum(), 1))
+print("dispersi", round(bagian.sum() / (len(g) - 8), 2))
+```
 
 ---
 
@@ -306,6 +594,34 @@ Pada peta koefisien, batas warnanya dibuat simetris (`TwoSlopeNorm(0, -b, b)`). 
 **Keterbatasan peta:** wilayah luas di Papua dan Kalimantan mendominasi mata, padahal kota kecil bisa lebih penting. Baca bersama angkanya.
 
 **Di proyek:** `scripts/eda_spatial.py`, `scripts/model_gwr.py`.
+
+### Tanya jawab
+
+**Bagaimana peta bisa berwarna?**
+
+Seperti buku mewarnai: geometri adalah garisnya, data menentukan warnanya.
+
+Langkah 1: satu baris = satu wilayah, dengan kolom angka dan `geometry`.
+
+Langkah 2: angka diubah ke skala 0 sampai 1. Untuk Surakarta, nilai terkecil 0 dan terbesar 3,521:
+
+$$
+\frac{1{,}887-0}{3{,}521-0} \approx 0{,}54
+$$
+
+Langkah 3: angka 0,54 dicari warnanya di *colormap*.
+
+Langkah 4: poligon diisi warna itu, lalu diulang untuk 514 wilayah.
+
+Langkah 2 sampai 4 dikerjakan otomatis oleh `column=` dan `cmap=` di GeoPandas.
+
+| Alat | Tugas |
+| --- | --- |
+| Batas BIG | Bentuk wilayah |
+| pandas | Menggabungkan angka lewat kode BPS |
+| GeoPandas | Membaca bentuk dan menggambar |
+| Matplotlib | Gradasi, legenda, simpan PNG |
+| `esda` / `mgwr` | Menghitung LISA / koefisien, bukan menggambar |
 
 ---
 
@@ -370,6 +686,23 @@ LISA di proyek bersifat eksploratif karena 514 uji dilakukan tanpa koreksi. [ter
 
 **Penting:** bobot KNN di sini **hanya** untuk Moran's I dan LISA. GWR memakai bobot lain (Bab 9).
 
+### Tanya jawab
+
+**Selain Moran dan LISA ada apa lagi?**
+
+| Ukuran | Jenis | Menjawab |
+| --- | --- | --- |
+| Geary's C | Global | Seperti Moran, dihitung dari selisih antartetangga. Sekitar 1 acak, di bawah 1 mengelompok |
+| Getis-Ord General G | Global | Yang mengelompok nilai tinggi atau rendah? |
+| Join count | Global | Apakah kategori ya/tidak mengelompok? |
+| Semivariogram | Global | Sampai jarak berapa kemiripan bertahan? |
+| Getis-Ord Gi\* | Lokal | Di mana *hot spot* dan *cold spot*? |
+| Local Geary | Lokal | Di mana wilayah yang mirip atau berbeda dari tetangganya? |
+
+LISA sebenarnya nama keluarga ukuran lokal. Yang kita pakai adalah Local Moran. Alasannya [umum]: berpasangan dengan Moran's I, cocok untuk data kontinu, dan menunjukkan wilayah yang berbeda dari tetangganya (tinggi-rendah dan rendah-tinggi).
+
+Moran dan LISA mendeteksi pola, sedangkan OLS dan GWR memodelkan hubungan X dan Y. Alternatif GWR adalah SAR, SEM, atau Multiscale GWR.
+
 ---
 
 ## Bab 8. OLS
@@ -418,6 +751,52 @@ print("Moran residual =", round(moran(e_ols), 4))
 HC3 tidak mengubah koefisien, hanya galat baku dan nilai p. HC3 juga tidak memperbaiki masalah autokorelasi spasial.
 
 **Di proyek:** `scripts/model_global.py`.
+
+### Tanya jawab
+
+**Apa maksud residual OLS?**
+
+Kesalahan tebakan OLS di tiap wilayah:
+
+$$
+e_i = y_i - \hat y_i
+$$
+
+Untuk Surakarta:
+
+$$
+e = 1{,}887 - 0{,}899 = 0{,}988
+$$
+
+Positif berarti model menebak terlalu rendah, negatif berarti terlalu tinggi.
+
+```python
+print("asli", round(y[ska.name], 3), "| tebakan", round((D @ b_ols)[ska.name], 3),
+      "| residual", round(e_ols[ska.name], 3))
+```
+
+**Apa maksud "masih berpola di peta"?**
+
+```text
+Acak:      +  -  +  -  -  +  -  +      tidak ada pola
+Berpola:   +  +  +  +  -  -  -  -      kesalahannya mengelompok
+```
+
+Buktinya Moran's I residual 0,183. Nilai 0,154 di Bab 7 adalah Moran's I dari data protesnya, bukan dari kesalahan OLS. Residual yang berpola belum membuktikan pengaruh X berbeda antarwilayah. Penyebab lain bisa variabel penting yang belum ada atau protes yang menular ke tetangga.
+
+**Apakah polanya hilang kalau lokasi dijadikan variabel X?**
+
+Bisa berkurang, tergantung bentuknya. Uji cepat ini **tidak ada di laporan**, hanya dalam sampel, dan belum divalidasi silang:
+
+| Model | Parameter (GWR: efektif) | R² | AICc | Moran's I residual |
+| --- | --- | --- | --- | --- |
+| OLS biasa | 8 | 0,331 | 947,3 | 0,183 |
+| + bujur dan lintang | 10 | 0,397 | 898,1 | 0,146 |
+| + pulau | 14 | 0,433 | 875,2 | 0,114 |
+| + provinsi | 45 | 0,562 | 813,1 | −0,037 |
+| GWR | 29,06 | 0,462 | 880,9 | 0,079 |
+
+Pulau dan provinsi hanya membedakan **tingkat dasar** (intersep). GWR juga membedakan **pengaruh X**. Karena AICc OLS + pulau dan OLS + provinsi lebih rendah daripada GWR, klaim yang aman adalah "GWR lebih cocok daripada **OLS biasa** dengan 7 X yang sama", bukan "GWR model terbaik".
 
 ---
 
